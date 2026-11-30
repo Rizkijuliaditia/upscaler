@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio Gambar: Perbesar & Hapus Latar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef8;--panel:#fff;--ink:#16182e;--mute:#62667f;--line:#d6d9ec;--acc:#3a3cf0;--accf:#fff;--ok:#0b7f68;--err:#c0332b;--ck:#dfe2f2}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0d1b;--panel:#15172f;--ink:#eceefb;--mute:#9a9fc0;--line:#2a2d52;--acc:#8b8dff;--accf:#0c0d1b;--ok:#4fe0c0;--err:#ff8f87;--ck:#23264a}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,"Segoe UI",sans-serif;padding:28px 16px 56px}
+.wrap{max-width:1120px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font:800 clamp(2.2rem,6vw,3.6rem)/1 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.035em;margin:0 0 8px}
+.sub{color:var(--mute);margin:0;max-width:46ch}
+.seg{display:inline-flex;padding:5px;gap:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--mute);padding:10px 22px;border-radius:999px;font:600 1rem "Instrument Sans",sans-serif;cursor:pointer}
+.seg button.on{background:var(--acc);color:var(--accf)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
+@media(max-width:880px){.layout{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+.panel{position:sticky;top:16px;padding:20px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:880px){.panel{position:static}}
+#drop{min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--mute);padding:24px;background:repeating-conic-gradient(var(--ck) 0 25%,transparent 0 50%) 0 0/28px 28px}
+#drop strong{font:700 1.5rem "Bricolage Grotesque",sans-serif;color:var(--ink)}
+#drop.over,#drop:focus-visible{border-color:var(--acc);outline:none}
+label{display:flex;flex-direction:column;gap:5px;font-size:.9rem;color:var(--mute)}
+label b{font-weight:600;color:var(--ink);display:flex;justify-content:space-between}
+select,input[type=text],input[type=number]{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+input[type=color]{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px}
+button,.btn{font:600 1rem "Instrument Sans",sans-serif;padding:11px 18px;border:0;border-radius:12px;background:var(--acc);color:var(--accf);cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.alt.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.grp{display:flex;flex-direction:column;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+details summary{cursor:pointer;color:var(--mute);font-size:.92rem}
+details .grp{margin-top:10px}
+#bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#status{margin:0;font-size:.9rem;color:var(--mute);min-height:1.4em}
+#status.err{color:var(--err)}#status.ok{color:var(--ok)}
+.note{font-size:.86rem;color:var(--mute);margin:0}
+.ck{background:repeating-conic-gradient(var(--ck) 0 25%,transparent 0 50%) 0 0/20px 20px}
+#cmp{position:relative;width:100%;max-height:78vh;overflow:hidden;border-radius:14px;user-select:none}
+#cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#cmp #after{clip-path:inset(0 0 0 50%)}
+#line{position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--acc);pointer-events:none}
+#line b{position:absolute;top:50%;left:-15px;width:32px;height:32px;border-radius:50%;background:var(--acc);transform:translateY(-50%);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#cmp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.lb{position:absolute;top:10px;padding:2px 10px;border-radius:8px;background:rgba(0,0,0,.65);color:#fff;font-size:.82rem;pointer-events:none}
+.lb.l{left:10px}.lb.r{right:10px}
+#bgw{border-radius:14px;overflow:hidden;line-height:0}
+#cv{width:100%;height:auto;max-height:78vh;object-fit:contain;cursor:crosshair;touch-action:none;display:block;margin:auto}
+#views{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#views button{padding:8px 14px}
+#zv{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding:10px;gap:8px}
+#zv button{align-self:flex-start}
+#zs{flex:1;overflow:auto;border-radius:12px;border:1px solid var(--line)}
+#zi{max-width:none;display:block;image-rendering:auto}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===================== LIQUID GLASS ===================== */
+input[type=checkbox],input[type=radio]{accent-color:#a9c1ff;width:18px;height:18px}
+:root{color-scheme:dark;--bg:#080b20;--panel:rgba(255,255,255,.1);--ink:#f6f8ff;--mute:rgba(226,233,255,.7);--line:rgba(255,255,255,.22);--acc:#a9c1ff;--accf:#0a1233;--ok:#6ff5cf;--err:#ffa0a6;--ck:rgba(255,255,255,.075)}
+html{background:#080b20}
+body{background:transparent;position:relative;min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(38% 38% at 18% 24%,#ff5fa2 0,transparent 70%),radial-gradient(36% 36% at 82% 18%,#3b82ff 0,transparent 70%),radial-gradient(44% 44% at 72% 86%,#7c3aed 0,transparent 70%),radial-gradient(34% 34% at 14% 86%,#14b8a6 0,transparent 70%),radial-gradient(30% 30% at 50% 50%,#ff9f4a 0,transparent 75%),#080b20;opacity:.85;animation:lgdrift 26s ease-in-out infinite alternate}
+@keyframes lgdrift{to{transform:translate(4%,-3%) scale(1.12) rotate(7deg)}}
+h1{background:linear-gradient(180deg,#fff 20%,rgba(196,212,255,.7));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 26px rgba(120,150,255,.4))}
+.sub{color:var(--mute)}
+/* permukaan kaca */
+.card{position:relative;border-radius:30px;border:1px solid rgba(255,255,255,.26);
+ background:radial-gradient(130% 70% at 12% -6%,rgba(255,255,255,.3),transparent 52%),linear-gradient(145deg,rgba(255,255,255,.17),rgba(255,255,255,.05) 50%,rgba(255,255,255,.1));
+ -webkit-backdrop-filter:blur(28px) saturate(190%) brightness(1.06);backdrop-filter:blur(28px) saturate(190%) brightness(1.06);
+ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.12),inset 2px 0 0 rgba(150,185,255,.22),inset -2px 0 0 rgba(255,160,210,.18),0 26px 64px rgba(2,4,24,.5)}
+.seg{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.26);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 28px rgba(2,4,24,.35)}
+.seg button{color:var(--mute);transition:background .3s,color .3s,box-shadow .3s}
+.seg button.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -6px 12px rgba(140,170,255,.18),0 6px 18px rgba(2,4,24,.35);text-shadow:0 1px 6px rgba(80,110,220,.5)}
+/* tombol */
+button,.btn{color:#fff;border:1px solid rgba(255,255,255,.38);background:linear-gradient(180deg,rgba(176,198,255,.6),rgba(112,140,255,.34));-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -10px 18px rgba(80,110,255,.2),0 10px 26px rgba(40,70,200,.38);text-shadow:0 1px 3px rgba(0,0,50,.35);border-radius:16px;transition:transform .2s,box-shadow .25s,filter .25s}
+button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.1)}button:active:not(:disabled){transform:scale(.975)}
+.seg button,#zx{box-shadow:none}.seg button{border:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;text-shadow:none}
+.seg button.on{background:linear-gradient(180deg,rgba(255,255,255,.46),rgba(255,255,255,.18))}
+button.alt{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));color:var(--ink);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45),0 6px 18px rgba(2,4,24,.25);text-shadow:none}
+button.alt.on{background:linear-gradient(180deg,rgba(176,198,255,.4),rgba(120,150,255,.2));border-color:rgba(200,216,255,.75);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 0 0 1px rgba(200,216,255,.45),0 0 26px rgba(120,150,255,.42)}
+/* kolom isian */
+select,input[type=text],input[type=number],input[type=color]{background:rgba(6,9,34,.38);border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:14px;box-shadow:inset 0 2px 7px rgba(0,0,0,.28),inset 0 -1px 0 rgba(255,255,255,.1)}
+select option{background:#12163a;color:#f6f8ff}
+:focus-visible{outline:2px solid rgba(200,216,255,.95);outline-offset:2px}
+/* penggeser */
+input[type=range]{-webkit-appearance:none;appearance:none;height:24px;background:transparent;accent-color:#a9c1ff}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.22));box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,rgba(255,255,255,.72) 42%,rgba(190,208,255,.5));border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,30,.45),inset 0 -4px 7px rgba(120,150,255,.35)}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:rgba(255,255,255,.2)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,rgba(190,208,255,.6));border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(0,0,30,.45)}
+/* area taruh gambar */
+#drop{border:1.5px dashed rgba(255,255,255,.42);border-radius:24px;background:radial-gradient(80% 60% at 50% 0%,rgba(255,255,255,.16),transparent 70%),rgba(255,255,255,.04);transition:background .3s,border-color .3s,box-shadow .3s}
+#drop strong{color:#fff;text-shadow:0 2px 18px rgba(130,160,255,.6)}
+#drop.over,#drop:focus-visible{background:radial-gradient(80% 60% at 50% 0%,rgba(190,210,255,.3),transparent 70%),rgba(160,185,255,.14);border-color:#d6e4ff;box-shadow:inset 0 0 50px rgba(130,160,255,.35),0 0 34px rgba(130,160,255,.3)}
+/* pratinjau */
+#cmp,#bgw{border-radius:20px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 10px 30px rgba(2,4,24,.35)}
+#cmp #after{clip-path:inset(0 0 0 50%)}
+#cmp input{-webkit-appearance:none;appearance:none}
+#cmp input::-webkit-slider-runnable-track{height:100%;background:transparent;box-shadow:none}
+#cmp input::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:3000px;margin:0;background:transparent;border:0;box-shadow:none}
+#cmp input::-moz-range-thumb{width:2px;height:3000px;background:transparent;border:0;box-shadow:none}
+#line{background:rgba(255,255,255,.9);box-shadow:0 0 14px rgba(255,255,255,.7)}
+#line b{background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.95),rgba(214,226,255,.5));-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.85);box-shadow:0 5px 16px rgba(0,0,30,.5),inset 0 -5px 9px rgba(120,150,255,.32)}
+.lb{background:rgba(10,14,44,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.26);color:#fff}
+/* kemajuan */
+#bar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);box-shadow:inset 0 1px 3px rgba(0,0,0,.4)}
+#bar i{border-radius:99px;background:linear-gradient(90deg,#8fb0ff,#c5a4ff,#ff9fd0);box-shadow:0 0 16px rgba(165,175,255,.9)}
+#zv{background:rgba(6,8,28,.78);-webkit-backdrop-filter:blur(30px) saturate(160%);backdrop-filter:blur(30px) saturate(160%)}
+#zs{border-color:rgba(255,255,255,.25);border-radius:20px}
+details summary{color:var(--mute)}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+
+/* ===================== GERBANG MASUK / DAFTAR (LAMPU) ===================== */
+.auth{position:fixed;inset:0;z-index:30;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:clamp(8px,4vw,60px);padding:24px clamp(16px,6vw,90px);background:radial-gradient(900px 640px at 28% 46%,#15121a 0%,#08070a 62%,#050406 100%);--tx:#f3ece2;--mut:#a89b88;--line:rgba(255,230,200,.14);--acc2:#f0b36e;--bad:#ff9a8a;color:var(--tx)}
+.auth::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(transparent,rgba(30,18,10,.55));pointer-events:none;opacity:.7}
+.lampcol{position:relative;justify-self:center;display:flex;flex-direction:column;align-items:center;z-index:1}
+.lamp{height:min(70vh,560px);width:auto;overflow:visible;display:block}
+.halo{position:absolute;left:50%;top:26%;width:1500px;height:1200px;max-width:none;transform:translate(-50%,-34%);background:radial-gradient(closest-side,rgba(255,170,85,.30),rgba(255,140,60,.11) 46%,transparent 74%);opacity:0;transition:opacity 1.2s;pointer-events:none}
+.lit,.onl{opacity:0;transition:opacity 1s}
+.auth.on .halo,.auth.on .lit,.auth.on .onl{opacity:1}
+.auth.on .halo,.auth.on .lit{animation:flick .9s both}
+@keyframes flick{0%{opacity:0}8%{opacity:.85}16%{opacity:.1}30%{opacity:.95}44%{opacity:.4}60%{opacity:1}100%{opacity:1}}
+#pullg{cursor:grab;touch-action:none;outline:none}#pullg:active{cursor:grabbing}
+#pullg .ring{opacity:0;transition:opacity .2s}#pullg:focus-visible .ring{opacity:1}
+.hint{margin:10px 0 0;font-size:12px;letter-spacing:.05em;color:#8f8272;text-align:center;transition:color .6s}
+.auth:not(.on) .hint{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{color:#d9b887}}
+#gate.auth{z-index:80;--ink:#f3ece2;--mute:#a89b88;--line:rgba(255,230,200,.14);--acc:#f0b36e;--accf:#2b1706;--panel:rgba(255,240,220,.06);--err:#ff9a8a;--ok:#9be7c4}
+#gate[hidden]{display:none}
+.gcard{width:100%;max-width:420px;justify-self:center;z-index:1;padding:30px 28px 24px;border-radius:24px;background:linear-gradient(180deg,rgba(255,240,220,.075),rgba(255,240,220,.025));border:1px solid rgba(255,225,190,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,235,210,.08);display:flex;flex-direction:column;gap:14px;opacity:0;visibility:hidden;transform:translateY(16px) scale(.985);transition:opacity .5s,transform .5s,visibility 0s .5s}
+#gate.on .gcard{opacity:1;visibility:visible;transform:none;transition:opacity .9s .4s,transform .9s .4s cubic-bezier(.2,.8,.2,1),visibility 0s 0s}
+.gcard h2{font:800 clamp(1.8rem,6vw,2.3rem)/1.05 "Bricolage Grotesque","Segoe UI",sans-serif;letter-spacing:-.03em;margin:0;color:#fbf4ea}
+.gcard .seg{display:flex;align-self:stretch}.gcard .seg button{flex:1;padding:10px 12px}
+.gform{display:flex;flex-direction:column;gap:12px}
+.gin{font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:rgba(255,245,230,.06);color:#f6efe6;width:100%}
+.gck{flex-direction:row;align-items:center;gap:9px;color:var(--ink)}
+.gcard .glnk{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--acc);padding:6px 0!important;font-weight:600;cursor:pointer;text-align:left;align-self:flex-start}
+.gerr,.gok{margin:0;font-size:.9rem;min-height:1.3em}.gerr{color:var(--err)}.gok{color:var(--ok)}
+.gcode{font:700 1.5rem "Bricolage Grotesque",sans-serif;letter-spacing:.08em;margin:4px 0;word-break:break-all;user-select:all}
+@media(max-width:860px){.auth{grid-template-columns:1fr;align-content:start;row-gap:6px;padding:14px 16px 40px}.lamp{height:min(46vh,400px)}.halo{width:900px;height:900px}.gcard{margin-top:4px}}
+.usr{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:16px;color:var(--mute);font-size:.92rem}.usr .mn{display:flex;gap:8px;flex-wrap:wrap}.usr .sp{flex:1}
+.usr button{padding:7px 14px;font-size:.9rem}
+@keyframes gshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gcard.shake{animation:gshake .3s}
+</style>
+</head>
+<body>
+<div id="gate" class="auth" role="dialog" aria-modal="true" aria-labelledby="gt">
+ <div class="lampcol">
+  <div class="halo" aria-hidden="true"></div>
+  <svg class="lamp" viewBox="0 0 300 560" role="group" aria-label="Lampu berdiri">
+   <defs>
+    <linearGradient id="lShOff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d2d34"/><stop offset="1" stop-color="#121216"/></linearGradient>
+    <linearGradient id="lShOn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdca8"/><stop offset=".55" stop-color="#f2ab5e"/><stop offset="1" stop-color="#c98238"/></linearGradient>
+    <linearGradient id="lPole" x1="0" x2="1"><stop offset="0" stop-color="#37373e"/><stop offset=".5" stop-color="#16161a"/><stop offset="1" stop-color="#2b2b31"/></linearGradient>
+    <linearGradient id="lGold" x1="0" x2="1"><stop offset="0" stop-color="#e2bd76"/><stop offset=".5" stop-color="#9c7a36"/><stop offset="1" stop-color="#d4ae66"/></linearGradient>
+    <linearGradient id="lUp" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffb867" stop-opacity=".42"/><stop offset="1" stop-color="#ffb867" stop-opacity="0"/></linearGradient>
+    <linearGradient id="lDn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbb6e" stop-opacity=".55"/><stop offset="1" stop-color="#ffae5a" stop-opacity=".05"/></linearGradient>
+    <radialGradient id="lPool"><stop offset="0" stop-color="#ffb55f" stop-opacity=".55"/><stop offset="1" stop-color="#ffb55f" stop-opacity="0"/></radialGradient>
+    <radialGradient id="lBulb"><stop offset="0" stop-color="#fff6e0"/><stop offset=".45" stop-color="#ffd596" stop-opacity=".9"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+    <filter id="lBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
+   </defs>
+   <g class="lit" aria-hidden="true">
+    <polygon points="104,64 196,64 330,-170 -30,-170" fill="url(#lUp)" filter="url(#lBlur)"/>
+    <polygon points="70,180 230,180 372,530 -72,530" fill="url(#lDn)" filter="url(#lBlur)"/>
+    <ellipse cx="150" cy="524" rx="165" ry="30" fill="url(#lPool)"/>
+   </g>
+   <ellipse cx="150" cy="526" rx="58" ry="13" fill="#0c0c0f"/>
+   <ellipse cx="150" cy="520" rx="56" ry="13" fill="#1b1b20"/>
+   <ellipse cx="150" cy="514" rx="42" ry="9" fill="#2a2a30"/>
+   <rect x="145" y="196" width="10" height="320" fill="url(#lPole)"/>
+   <rect x="140" y="298" width="20" height="9" rx="2" fill="url(#lGold)"/>
+   <rect x="141" y="190" width="18" height="10" rx="2" fill="url(#lGold)"/>
+   <g id="pullg" role="button" tabindex="0" aria-pressed="false" aria-label="Tali lampu. Tarik untuk menyalakan atau mematikan lampu">
+    <g id="cordg">
+     <line x1="214" y1="140" x2="214" y2="292" stroke="#8d8577" stroke-width="1.6"/>
+     <circle class="ring" cx="214" cy="299" r="15" fill="none" stroke="#f0b36e" stroke-width="2"/>
+     <circle cx="214" cy="298" r="5.5" fill="url(#lGold)"/>
+     <path d="M214 303 l-3.2 13 h6.4 z" fill="#c9a35a"/>
+     <circle cx="214" cy="302" r="26" fill="transparent"/>
+    </g>
+   </g>
+   <path d="M106 64 Q150 56 194 64 L232 178 Q150 192 68 178 Z" fill="url(#lShOff)" stroke="#3a3a42" stroke-width="1"/>
+   <path class="onl" d="M106 64 Q150 56 194 64 L232 178 Q150 192 68 178 Z" fill="url(#lShOn)"/>
+   <ellipse cx="150" cy="64" rx="44" ry="5" fill="#0b0b0e"/>
+   <ellipse class="onl" cx="150" cy="64" rx="44" ry="5" fill="#d99a52"/>
+   <ellipse cx="150" cy="179" rx="82" ry="10" fill="#0b0b0e"/>
+   <ellipse class="onl" cx="150" cy="179" rx="82" ry="10" fill="#ffe3b8"/>
+   <circle class="onl" cx="150" cy="192" r="34" fill="url(#lBulb)"/>
+   <circle class="onl" cx="150" cy="188" r="9" fill="#fff3d6"/>
+  </svg>
+  <p class="hint" id="hint" role="status">Tarik tali untuk menyalakan lampu</p>
+ </div>
+<div class="gcard" id="gcard" inert aria-hidden="true"><h2 id="gt">Studio Gambar</h2><p class="sub" id="gs">Memuat…</p><div id="gc"></div></div></div>
+<div id="zv" class="hide"><button id="zx">Tutup</button><p class="note" id="zn"></p><div id="zs"><img id="zi" alt="Detail"></div></div>
+<div class="wrap" hidden>
+<div class="usr" id="usr"><div class="mn"><button type="button" id="mNew">+ Gambar baru</button><button type="button" class="alt" id="mReset">Mulai ulang</button><button type="button" class="alt hide" id="mDash">Buka dasbor</button></div><span class="sp"></span><span id="usrn"></span><button type="button" class="alt" id="usrx">Keluar</button></div>
+<header class="top">
+  <div>
+    <h1>Studio Gambar</h1>
+    <p class="sub">Perbesar sampai 8K dan potong objek dari latarnya. Semua diproses di perangkatmu, tanpa unggah ke server.</p>
+  </div>
+  <div class="seg" role="tablist" aria-label="Pilih alat">
+    <button id="tUp" class="on" role="tab">Perbesar</button>
+    <button id="tBg" role="tab">Hapus latar</button>
+  </div>
+</header>
+
+<p id="net" class="hide card note" style="border-color:var(--err);margin-bottom:16px;color:var(--ink)"><b>Internet keluar diblokir di tempat halaman ini berjalan</b> (biasanya pratinjau claude.ai). Mode AI dan Hapus latar tidak akan bisa mengunduh model di sini. Mesin Jernih tetap jalan. Untuk semua fitur, unduh file ini lalu buka di Chrome.</p>
+<div class="layout">
+  <section class="card">
+    <div id="drop" tabindex="0" role="button" aria-label="Pilih gambar">
+      <strong>Taruh gambar di sini</strong>
+      <span>atau ketuk untuk memilih dari galeri. Format apa pun yang bisa dibuka browser boleh dipakai.</span>
+    </div>
+    <input id="file" type="file" accept="image/*" class="hide">
+
+    <div id="cmp" class="ck hide">
+      <img id="before" alt="Sebelum"><img id="after" alt="Sesudah">
+      <span class="lb l">Sebelum</span><span class="lb r">Sesudah</span>
+      <div id="line"><b></b></div>
+      <input id="slider" type="range" min="0" max="100" value="50" aria-label="Geser untuk membandingkan">
+    </div>
+    <div id="bgw" class="hide ck"><canvas id="cv"></canvas></div>
+
+    <div id="views" class="hide">
+      <button id="vcmp" class="alt on">Bandingkan</button>
+      <button id="vbef" class="alt">Sebelum</button>
+      <button id="vaft" class="alt">Sesudah</button>
+      <button id="vzoom" class="alt">Zoom 100%</button>
+    </div>
+    <p class="note" id="dim" style="margin-top:10px"></p>
+  </section>
+
+  <aside class="card panel">
+    <p class="note" id="info">Belum ada gambar.</p>
+
+    <div id="pUp" class="grp">
+      <label><b>Jenis gambar</b>
+        <select id="kind">
+          <option value="">Pilih agar pengaturan otomatis</option>
+          <option value="foto">Foto (orang, produk, pemandangan)</option>
+          <option value="grafis">Grafis, teks, slide, screenshot</option>
+        </select>
+      </label>
+      <label><b>Mode</b>
+        <select id="mode">
+          <option value="pro" selected>Mesin Jernih (buatan sendiri, tanpa unduhan)</option>
+          <option value="ai">AI Real-ESRGAN (butuh unduh model, hanya untuk gambar kecil)</option>
+          <option value="fast">Cepat (Lanczos + penajaman)</option>
+        </select>
+      </label>
+      <label><b>Ukuran target</b>
+        <select id="target"><option value="x1">Ukuran asli (hanya dijernihkan)</option><option value="x2" selected>2× lebih besar</option><option value="x4">4× lebih besar</option><option value="2048">2K (2048 px)</option><option value="3840">4K (3840 px)</option><option value="7680">8K (7680 px, berat)</option></select>
+      </label>
+      <label><b>Ketajaman <span id="sv">40</span></b>
+        <input id="sharp" type="range" min="0" max="100" value="40" oninput="document.getElementById('sv').textContent=this.value">
+      </label>
+      <label><b>Kejernihan <span id="cl">15</span></b>
+        <input id="clar" type="range" min="0" max="100" value="15" oninput="document.getElementById('cl').textContent=this.value">
+      </label>
+      <label id="denL"><b>Bersihkan noise dan artefak <span id="dv">35</span></b>
+        <input id="den" type="range" min="0" max="100" value="35" oninput="document.getElementById('dv').textContent=this.value">
+      </label>
+      <label id="ttaL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="tta"><span><b style="display:inline">Kualitas maksimal</b> (AI dijalankan 2 arah lalu dirata-rata, 2× lebih lambat)</span></label>
+      <label id="faceL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="face"><span><b style="display:inline">Pulihkan wajah</b> (eksperimen: YuNet + GFPGAN, unduh sekitar 170 MB, berat di HP)</span></label>
+      <label><b>Kekuatan pemulihan wajah <span id="fkv">80</span></b>
+        <input id="fk" type="range" min="10" max="100" value="80" oninput="document.getElementById('fkv').textContent=this.value">
+      </label>
+      <details id="aiOpt">
+        <summary>Pengaturan model AI</summary>
+        <div class="grp">
+          <label><b>Model AI</b>
+            <select id="mpre">
+              <option value="https://huggingface.co/openpixels-app/browser-models/resolve/main/realesr_general_x4v3.onnx" data-tile="256">General x4v3, denoise kuat (4,8 MB)</option>
+              <option value="https://huggingface.co/openpixels-app/browser-models/resolve/main/realesr_general_x4v3_dn50.onnx" data-tile="256" selected>General x4v3, denoise sedang (4,8 MB)</option>
+              <option value="https://huggingface.co/openpixels-app/browser-models/resolve/main/realesr_general_wdn_x4v3.onnx" data-tile="256">General x4v3, denoise ringan, detail terjaga (4,8 MB)</option>
+              <option value="https://huggingface.co/openpixels-app/browser-models/resolve/main/realesrgan_x4plus_w16.onnx" data-tile="128">x4plus, foto detail (34 MB)</option>
+              <option value="https://huggingface.co/openpixels-app/browser-models/resolve/main/realesrgan_x4plus_anime_6b_w16.onnx" data-tile="128">x4plus anime, ilustrasi dan gambar (9 MB)</option>
+              <option value="https://huggingface.co/jonathanst29/tinier-upscale-models/resolve/main/realesrgan-x4plus.onnx" data-tile="128">x4plus cadangan (64 MB)</option>
+              <option value="./model.onnx" data-tile="128">File lokal: model.onnx di folder ini</option>
+            </select>
+          </label>
+          <label><b>Atau pilih file model sendiri</b><input id="mfile" type="file" accept=".onnx"></label>
+          <label><b>Ukuran tile</b><input id="tile" type="number" value="256" min="32" max="512" step="16"></label>
+          <p class="note">Model diunduh otomatis dari Hugging Face (gratis, lisensi BSD-3) saat pertama dipakai, lalu disimpan di browser. Tile besar = lebih cepat tapi butuh memori lebih banyak; kecilkan jika browser macet.</p>
+        </div>
+      </details>
+    </div>
+
+    <div id="pBg" class="grp hide">
+      <label><b>Bersihkan titik liar <span id="cv1">25</span></b>
+        <input id="clean" type="range" min="0" max="100" value="25"></label>
+      <label><b>Haluskan tepi <span id="cv2">1</span></b>
+        <input id="soft" type="range" min="0" max="6" value="1"></label>
+      <label><b>Geser tepi <span id="cv3">0</span></b>
+        <input id="shift" type="range" min="-4" max="4" value="0"></label>
+      <p class="note" style="margin-top:-4px">Geser tepi ke minus jika masih ada sisa warna latar di pinggir objek.</p>
+      <div class="two">
+        <button id="bErase" class="alt on">Kuas hapus</button>
+        <button id="bRest" class="alt">Kuas pulihkan</button>
+      </div>
+      <label><b>Ukuran kuas <span id="cv4">40</span></b>
+        <input id="bsz" type="range" min="6" max="160" value="40"></label>
+      <button id="bReset" class="alt">Urungkan semua sentuhan kuas</button>
+      <label><b>Warna latar</b>
+        <select id="bgc"><option value="transparent">Transparan (PNG)</option><option value="#ffffff">Putih</option><option value="#000000">Hitam</option><option value="custom">Warna pilihan</option></select>
+      </label>
+      <input id="bgcol" type="color" value="#3a3cf0" class="hide" aria-label="Warna latar pilihan">
+      <label><b>Metode pemisahan</b>
+        <select id="bgm"><option value="auto">Otomatis (latar polos: presisi warna, selain itu: AI)</option><option value="ai">AI saja (foto, rambut, bulu)</option><option value="solid">Latar polos saja (logo, teks, ilustrasi)</option></select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="bgin"><span><b style="display:inline">Hapus juga warna latar yang terkurung</b> (misalnya bagian dalam huruf; hanya untuk latar polos)</span></label>
+      <label><b>Kualitas pemotongan</b>
+        <select id="bgq"><option value="hi">Akurat (model penuh ±176 MB, unduh sekali)</option><option value="lo">Cepat (model ringan ±44 MB)</option></select>
+      </label>
+    </div>
+
+    <button id="go" disabled>Perbesar gambar</button>
+    <div id="bar"><i></i></div>
+    <p id="status" role="status"></p>
+
+    <div id="dlbox" class="grp hide">
+      <label><b>Simpan sebagai</b>
+        <select id="fmt">
+          <option value="png">PNG (kualitas penuh, mendukung transparan)</option>
+          <option value="jpg">JPG (ukuran file kecil)</option>
+          <option value="webp">WebP (kecil, mendukung transparan)</option>
+        </select>
+      </label>
+      <label id="qL" class="hide"><b>Kualitas <span id="qv">92</span></b>
+        <input id="qual" type="range" min="50" max="100" value="92" oninput="document.getElementById('qv').textContent=this.value">
+      </label>
+      <button id="dl">Unduh gambar</button>
+      <button id="dlshare" class="alt">Simpan lewat menu bagikan</button>
+      <button id="dlprod" class="alt hide">Jadikan foto produk</button>
+    </div>
+  </aside>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
+<script>
+/* Gerbang masuk/daftar. Akun disimpan di kunci 'adm_users' yang sama dengan dasbor, jadi datanya satu. */
+(() => {
+const ITER = 150000, KU = 'adm_users', KL = 'adm_lock', KS = 'stu_s';
+const g = id => document.getElementById(id), wrap = document.querySelector('.wrap'), gate = g('gate');
+const rd = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } };
+const wr = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const U = () => { const a = rd(KU, []); return Array.isArray(a) ? a : []; };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const hx = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function hash(p, salt, it){
+  if(typeof crypto === 'undefined' || !crypto.subtle) throw new Error('nocrypto');
+  const te = new TextEncoder();
+  if(!it) return hx(await crypto.subtle.digest('SHA-256', te.encode(salt + p)));
+  const k = await crypto.subtle.importKey('raw', te.encode(p), 'PBKDF2', false, ['deriveBits']);
+  return hx(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(salt), iterations: it }, k, 256));
+}
+async function cek(u, p){
+  if(u.it) return (await hash(p, u.salt, u.it)) === u.hash;
+  try { if((await hash(p, u.salt)) === u.hash) return true; } catch(e){}
+  return u.hash === btoa(unescape(encodeURIComponent(u.salt + p)));
+}
+const normK = c => String(c).toUpperCase().replace(/[^A-Z0-9]/g, '');
+const genK = () => { const a = new Uint8Array(10); crypto.getRandomValues(a); return [...a].map(x => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('').replace(/^(.{5})/, '$1-'); };
+const lk = k => { const l = (rd(KL, {})[k]) || { n: 0, u: 0 }; return l.u > Date.now() ? 'Terlalu banyak percobaan. Coba lagi dalam ' + Math.ceil((l.u - Date.now())/60000) + ' menit.' : ''; };
+const gagal = k => { const L = rd(KL, {}), l = L[k] || { n: 0, u: 0 }; l.n++; if(l.n >= 5) l.u = Date.now() + 5*60000*Math.min(l.n - 4, 6); L[k] = l; wr(KL, L); };
+const lolos = k => { const L = rd(KL, {}); delete L[k]; wr(KL, L); };
+const sget = () => { try { return sessionStorage.getItem(KS) || localStorage.getItem(KS) || ''; } catch(e){ return ''; } };
+const sset = (id, ingat) => { try { sessionStorage.removeItem(KS); localStorage.removeItem(KS); if(id) (ingat ? localStorage : sessionStorage).setItem(KS, id); } catch(e){} };
+
+// Dibuka di dalam dasbor yang sudah login admin: tidak perlu gerbang lagi.
+let emb = false;
+try { emb = !!(window.frameElement && window.frameElement.id === 'stuf' && window.parent.document.getElementById('app') && !window.parent.document.getElementById('app').hidden); } catch(e){}
+if(emb){ gate.hidden = true; wrap.hidden = false; g('usrn').classList.add('hide'); g('usrx').classList.add('hide'); return; }
+
+let mode = 'masuk', note = '', pending = null, acc = null;
+const fld = (n, l, t, x = '') => '<label>' + l + '<input class="gin" name="' + n + '" type="' + t + '" required ' + x + '></label>';
+const tabs = () => '<div class="seg" role="tablist"><button type="button" role="tab" data-m="masuk" class="' + (mode === 'masuk' ? 'on' : '') + '">Masuk</button><button type="button" role="tab" data-m="daftar" class="' + (mode === 'daftar' ? 'on' : '') + '">Daftar</button></div>';
+const msg = () => '<p class="gerr" id="gerr" role="alert"></p>' + (note ? '<p class="gok">' + note + '</p>' : '');
+
+function view(){
+  const c = g('gc'), s = g('gs'); let h = '';
+  if(mode === 'masuk'){
+    s.textContent = 'Masuk dulu untuk memakai alat ini.';
+    h = tabs() + '<form class="gform" novalidate>' + fld('email', 'Email', 'email', 'autocomplete="username"') + fld('sandi', 'Kata sandi', 'password', 'autocomplete="current-password"') +
+      '<label class="gck"><input type="checkbox" name="ingat" checked> Ingat saya di perangkat ini</label>' + msg() + '<button type="submit">Masuk</button><button type="button" class="glnk" data-m="lupa">Lupa kata sandi?</button></form>';
+  } else if(mode === 'daftar'){
+    s.textContent = 'Buat akun Upscaler. Hanya butuh nama, email, dan kata sandi.';
+    h = tabs() + '<form class="gform" novalidate>' + fld('nama', 'Nama', 'text', 'maxlength="60" autocomplete="name"') + fld('email', 'Email', 'email', 'autocomplete="username"') +
+      fld('sandi', 'Kata sandi (min. 6 karakter)', 'password', 'minlength="6" autocomplete="new-password"') + fld('ulang', 'Ulangi kata sandi', 'password', 'autocomplete="new-password"') + msg() + '<button type="submit">Buat akun Upscaler</button></form>';
+  } else if(mode === 'lupa'){
+    s.textContent = 'Atur ulang kata sandi dengan kode pemulihan yang kamu dapat saat mendaftar.';
+    h = '<form class="gform" novalidate>' + fld('email', 'Email', 'email', 'autocomplete="username"') + fld('kode', 'Kode pemulihan', 'text', 'autocomplete="off" autocapitalize="characters"') +
+      fld('baru', 'Kata sandi baru (min. 6 karakter)', 'password', 'minlength="6" autocomplete="new-password"') + msg() + '<button type="submit">Atur ulang kata sandi</button><button type="button" class="glnk" data-m="masuk">Kembali</button></form>';
+  } else {
+    s.textContent = 'Akun Upscaler dibuat. Simpan kode pemulihan ini di tempat aman.';
+    h = '<p class="note">Kode ini dipakai lewat "Lupa kata sandi?" kalau kamu lupa kata sandi, dan hanya ditampilkan sekali.</p><p class="gcode">' + pending.code + '</p><button type="button" id="gdone">Saya sudah menyimpannya</button>';
+  }
+  c.innerHTML = h; note = '';
+  const f = c.querySelector('input'); if(f && mode !== 'kode') f.focus();
+}
+function err(m){ const e = g('gerr'); if(e) e.textContent = m; const k = g('gcard'); k.classList.remove('shake'); void k.offsetWidth; k.classList.add('shake'); }
+
+function enter(u, ingat, nyata){
+  acc = u; sset(u.id, ingat);
+  if(nyata){ const a = U(), x = a.find(y => y.id === u.id); if(x){ x.terakhir = Date.now(); wr(KU, a); } }
+  gate.hidden = true; wrap.hidden = false; g('usrn').textContent = u.nama;
+}
+
+const H = {
+  async masuk(f){
+    const em = f.email.trim().toLowerCase(), m = lk(em); if(m) return err(m);
+    const u = U().find(x => x.email === em);
+    if(!u || !(await cek(u, f.sandi))){ gagal(em); const n = (rd(KL, {})[em] || { n: 0 }).n, sisa = 5 - n; return err('Kata sandi salah atau email belum terdaftar.' + (n >= 2 && sisa > 0 ? ' Sisa percobaan: ' + sisa + '.' : '')); }
+    lolos(em); enter(u, !!f.ingat, true);
+  },
+  async daftar(f){
+    const nama = f.nama.trim(), em = f.email.trim().toLowerCase();
+    if(!nama) return err('Isi nama dulu.');
+    if(!/^\S+@\S+\.\S+$/.test(em)) return err('Format email belum benar.');
+    if(f.sandi.length < 6) return err('Kata sandi minimal 6 karakter.');
+    if(f.sandi !== f.ulang) return err('Kata sandi dan pengulangannya tidak sama. Ketik ulang.');
+    if(U().some(x => x.email === em)) return err('Email ini sudah terdaftar. Silakan masuk.');
+    const salt = uid(), rs = uid(), code = genK();
+    const u = { id: uid(), nama, email: em, salt, it: ITER, hash: await hash(f.sandi, salt, ITER), peran: 'Pengguna', dibuat: Date.now(), rs, rh: await hash(normK(code), rs, ITER) };
+    const a = U(); if(a.some(x => x.email === em)) return err('Email ini sudah terdaftar. Silakan masuk.');
+    a.push(u); if(!wr(KU, a)) return err('Akun belum bisa disimpan: penyimpanan peramban penuh atau diblokir.');
+    pending = { u, code }; mode = 'kode'; view();
+  },
+  async lupa(f){
+    const em = f.email.trim().toLowerCase(), key = 'r:' + em, m = lk(key); if(m) return err(m);
+    const a = U(), u = a.find(x => x.email === em);
+    if(!u || !u.rh || (await hash(normK(f.kode), u.rs, ITER)) !== u.rh){ gagal(key); return err('Email atau kode pemulihan salah.'); }
+    if(f.baru.length < 6) return err('Kata sandi baru minimal 6 karakter.');
+    const s2 = uid(), h2 = await hash(f.baru, s2, ITER);
+    const b = U(), x = b.find(y => y.id === u.id); if(!x) return err('Akun tidak ditemukan.');
+    x.salt = s2; x.hash = h2; x.it = ITER; wr(KU, b); lolos(key); lolos(em);
+    mode = 'masuk'; note = 'Kata sandi diubah. Silakan masuk.'; view();
+  }
+};
+
+gate.addEventListener('submit', async e => {
+  e.preventDefault(); const form = e.target, btn = form.querySelector('button[type=submit]');
+  if(!form.checkValidity()){ form.reportValidity(); return; }
+  const f = Object.fromEntries(new FormData(form)); if(btn) btn.disabled = true;
+  try { await H[mode](f); }
+  catch(er){ err(er && er.message === 'nocrypto' ? 'Peramban ini tidak mendukung enkripsi sandi. Buka lewat HTTPS atau localhost.' : 'Terjadi galat, coba lagi.'); }
+  finally { if(btn) btn.disabled = false; }
+});
+gate.addEventListener('click', e => {
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.dataset.m){ mode = t.dataset.m; view(); }
+  else if(t.id === 'gdone'){ const u = pending.u; pending = null; enter(u, false, true); }
+});
+g('usrx').onclick = () => { sset(''); location.reload(); };
+// Satu data: kalau akun dihapus admin di dasbor atau keluar di tab lain, gerbang muncul lagi.
+addEventListener('storage', e => {
+  if(!acc) return;
+  if(e.key === KS && !e.newValue && !sessionStorage.getItem(KS)) location.reload();
+  if(e.key === KU && !U().some(x => x.id === acc.id)){ sset(''); location.reload(); }
+});
+
+// ---- lampu: tarik tali untuk membuka kartu masuk ----
+function tek(){ try { const A = new (window.AudioContext || window.webkitAudioContext)(), o = A.createOscillator(), gn = A.createGain(), t = A.currentTime; o.type = 'square'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(70, t + .05); gn.gain.setValueAtTime(.04, t); gn.gain.exponentialRampToValueAtTime(.0001, t + .07); o.connect(gn); gn.connect(A.destination); o.start(); o.stop(t + .08); setTimeout(() => A.close(), 250); } catch(e){} }
+function lampSet(on, silent){
+  const c = g('gcard'); gate.classList.toggle('on', on); g('pullg').setAttribute('aria-pressed', on); c.inert = !on; c.setAttribute('aria-hidden', String(!on));
+  g('hint').textContent = on ? 'Tarik lagi untuk mematikan lampu' : 'Tarik tali untuk menyalakan lampu';
+  if(silent) return; tek();
+  if(on) setTimeout(() => { const i = g('gc').querySelector('input'); try { if(i && matchMedia('(pointer:fine)').matches) i.focus({ preventScroll: true }); } catch(e){} }, 700);
+}
+(() => {
+  const pg = g('pullg'), c = g('cordg'); let y0 = null, dy = 0, mv = 0;
+  const put = (v, an) => { c.style.transition = an ? 'transform .45s cubic-bezier(.3,1.7,.5,1)' : 'none'; c.style.transform = 'translateY(' + v + 'px)'; };
+  const flip = () => lampSet(!gate.classList.contains('on'));
+  pg.addEventListener('pointerdown', e => { y0 = e.clientY; dy = 0; mv = 0; try { pg.setPointerCapture(e.pointerId); } catch(x){} e.preventDefault(); });
+  pg.addEventListener('pointermove', e => { if(y0 === null) return; const r = e.clientY - y0; mv = Math.max(mv, Math.abs(r)); dy = Math.max(0, Math.min(24, r)); put(dy, false); });
+  pg.addEventListener('pointerup', () => { if(y0 === null) return; const ok = dy >= 12 || mv < 5; y0 = null; if(ok && mv < 5){ put(10, true); setTimeout(() => put(0, true), 110); } else put(0, true); if(ok) flip(); dy = 0; });
+  pg.addEventListener('pointercancel', () => { y0 = null; put(0, true); });
+  pg.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); put(14, true); setTimeout(() => put(0, true), 120); flip(); } });
+})();
+
+const sid = sget(), cur = sid && U().find(x => x.id === sid);
+if(cur) enter(cur, !!(function(){ try { return localStorage.getItem(KS); } catch(e){ return ''; } })(), false); else view();
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+let tool = 'up', srcImg = null, srcFile = null, outCanvas = null, upURL = '', bg = null;
+let busy = false;
+const setBusy = v => { busy = v; $('mNew').disabled = v; $('mReset').disabled = v; };
+let session = null, sessionKey = '', curView = 'cmp';
+const setStatus = (t, c='') => { $('status').textContent = t; $('status').className = c; };
+const setBar = p => { $('bar').firstElementChild.style.width = Math.round(p*100) + '%'; };
+const tick = () => new Promise(r => setTimeout(r));
+
+// ---------- Tampilan ----------
+function refresh(){
+  const up = tool === 'up', hasUp = !!outCanvas, hasBg = !!(bg && bg.ready), comp = up && hasUp;
+  $('drop').classList.toggle('hide', !!srcImg);
+  $('cmp').classList.toggle('hide', !srcImg || (!up && hasBg));
+  $('bgw').classList.toggle('hide', !(srcImg && !up && hasBg));
+  $('views').classList.toggle('hide', !comp);
+  $('pUp').classList.toggle('hide', !up); $('pBg').classList.toggle('hide', up);
+  $('tUp').classList.toggle('on', up); $('tBg').classList.toggle('on', !up);
+  $('dlbox').classList.toggle('hide', !(up ? hasUp : hasBg));
+  $('go').textContent = up ? 'Perbesar gambar' : 'Hapus latar belakang';
+  if(srcImg){
+    $('cmp').style.aspectRatio = comp ? outCanvas.width + ' / ' + outCanvas.height : srcImg.naturalWidth + ' / ' + srcImg.naturalHeight;
+    setView(comp ? curView : 'bef');
+    document.querySelectorAll('.lb').forEach(l => { if(!comp) l.classList.add('hide'); });
+  }
+}
+$('tUp').onclick = () => { tool = 'up'; refresh(); };
+$('tBg').onclick = () => { tool = 'bg'; refresh(); };
+
+function setSlider(v){ $('after').style.clipPath = 'inset(0 0 0 ' + v + '%)'; $('line').style.left = v + '%'; }
+$('slider').oninput = e => setSlider(e.target.value);
+function setView(v){
+  const c = v === 'cmp'; if(outCanvas && tool === 'up') curView = v;
+  [['vcmp','cmp'],['vbef','bef'],['vaft','aft']].forEach(([id,k]) => $(id).classList.toggle('on', k === v));
+  $('line').classList.toggle('hide', !c); $('slider').classList.toggle('hide', !c);
+  document.querySelector('.lb.l').classList.toggle('hide', v === 'aft');
+  document.querySelector('.lb.r').classList.toggle('hide', v === 'bef');
+  setSlider(c ? $('slider').value : v === 'bef' ? 100 : 0);
+}
+$('vcmp').onclick = () => setView('cmp'); $('vbef').onclick = () => setView('bef'); $('vaft').onclick = () => setView('aft');
+
+// ---------- Zoom 100% ----------
+let zAfter = true;
+function zshow(){
+  const w = outCanvas.width + 'px'; $('zi').style.width = w;
+  $('zi').src = zAfter ? $('after').src : $('before').src;
+  $('zn').textContent = (zAfter ? 'Sesudah' : 'Sebelum') + ', ukuran penuh ' + outCanvas.width + ' px. Geser untuk melihat detail, ketuk gambar untuk bandingkan.';
+}
+$('vzoom').onclick = () => { zAfter = true; zshow(); $('zv').classList.remove('hide'); };
+$('zi').onclick = () => { zAfter = !zAfter; zshow(); };
+$('zx').onclick = () => $('zv').classList.add('hide');
+
+// ---------- Input ----------
+function loadFile(f){
+  if(busy) return setStatus('Tunggu proses yang berjalan selesai dulu, lalu pilih gambar baru.', 'err');
+  if(!f || !(f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif|tiff?)$/i.test(f.name))) return setStatus('File harus berupa gambar.', 'err');
+  const bad = () => setStatus('Browser ini tidak bisa membaca format gambar tersebut (HEIC/TIFF sering tidak didukung). Ubah dulu ke JPG, PNG, atau WebP.', 'err');
+  const rd = new FileReader();   // data URL, bukan blob:, supaya tetap jalan di pratinjau yang membatasi blob
+  rd.onerror = bad;
+  rd.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      srcImg = img; srcFile = f; outCanvas = null; bg = null; $('after').removeAttribute('src');
+      $('before').src = rd.result; $('dim').textContent = '';
+      $('info').textContent = f.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px';
+      $('go').disabled = false; setStatus(''); setBar(0); refresh();
+    };
+    img.onerror = bad;
+    img.src = rd.result;
+  };
+  rd.readAsDataURL(f);
+}
+$('drop').onclick = () => $('file').click();
+$('drop').onkeydown = e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); $('file').click(); } };
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f); };   // dikosongkan supaya gambar yang sama bisa dipilih lagi
+
+// ---------- Menu: gambar baru tanpa muat ulang dan tanpa login ulang ----------
+function resetAll(){
+  if(busy) return;
+  srcImg = null; srcFile = null; outCanvas = null; bg = null; curView = 'cmp';
+  if(upURL){ try { URL.revokeObjectURL(upURL); } catch(e){} upURL = ''; }
+  $('before').removeAttribute('src'); $('after').removeAttribute('src'); $('file').value = '';
+  $('zv').classList.add('hide'); $('slider').value = 50; setSlider(50);
+  $('info').textContent = 'Belum ada gambar.'; $('dim').textContent = ''; $('go').disabled = true; setStatus(''); setBar(0);
+  refresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('mNew').onclick = () => { if(!busy) $('file').click(); };
+$('mReset').onclick = resetAll;
+const wrapEl = document.querySelector('.wrap');
+document.addEventListener('dragover', e => { if(!wrapEl.hidden) e.preventDefault(); });
+document.addEventListener('drop', e => {            // seret gambar ke bagian mana pun di halaman untuk mengganti gambar
+  if(wrapEl.hidden || e.defaultPrevented) return; e.preventDefault();
+  const f = e.dataTransfer && e.dataTransfer.files[0]; if(f) loadFile(f);
+});
+document.addEventListener('paste', e => {           // atau tempel (Ctrl+V) gambar dari clipboard
+  if(wrapEl.hidden || busy) return;
+  const it = [...(e.clipboardData ? e.clipboardData.items : [])].find(x => x.type.startsWith('image/'));
+  if(it){ e.preventDefault(); loadFile(it.getAsFile()); }
+});
+['dragover','dragenter'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave','drop'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.remove('over'); }));
+$('drop').addEventListener('drop', e => loadFile(e.dataTransfer.files[0]));
+$('mode').onchange = () => { const m = $('mode').value; ['aiOpt', 'ttaL'].forEach(i => $(i).classList.toggle('hide', m !== 'ai')); $('denL').classList.toggle('hide', m === 'fast'); };
+
+// ---------- Resampling Lanczos-3 (lebih tajam dari bilinear browser) ----------
+const toCanvas = s => {
+  if(s instanceof HTMLCanvasElement) return s;
+  const c = document.createElement('canvas'); c.width = s.naturalWidth || s.width; c.height = s.naturalHeight || s.height;
+  c.getContext('2d').drawImage(s, 0, 0); return c;
+};
+const dimsFor = (w, h, L) => { const k = L / Math.max(w, h); return [Math.max(1, Math.round(w*k)), Math.max(1, Math.round(h*k))]; };
+function kern(n, d){
+  const sc = n / d, fs = Math.max(1, sc), sup = 3 * fs, st = new Int32Array(d), W = [];
+  for(let i = 0; i < d; i++){
+    const c = (i + .5) * sc - .5, a = Math.max(0, Math.ceil(c - sup)), b = Math.min(n - 1, Math.floor(c + sup));
+    const w = new Float32Array(b - a + 1); let s = 0;
+    for(let j = a; j <= b; j++){
+      const x = (j - c) / fs, v = x === 0 ? 1 : Math.abs(x) >= 3 ? 0 : 3*Math.sin(Math.PI*x)*Math.sin(Math.PI*x/3)/(Math.PI*Math.PI*x*x);
+      w[j - a] = v; s += v;
+    }
+    for(let j = 0; j < w.length; j++) w[j] /= s;
+    st[i] = a; W.push(w);
+  }
+  return [st, W];
+}
+async function lanczos(src, dw, dh){
+  const sc = toCanvas(src), sw = sc.width, sh = sc.height;
+  if(sw === dw && sh === dh) return sc;
+  const sd = sc.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const [hs, hw] = kern(sw, dw), [vs, vw] = kern(sh, dh);
+  const tmp = new Float32Array(dw * sh * 4);
+  for(let y = 0; y < sh; y++){
+    for(let x = 0; x < dw; x++){
+      const w = hw[x], a = hs[x]; let r = 0, g = 0, b = 0, al = 0;
+      for(let j = 0; j < w.length; j++){ const k = (y*sw + a + j)*4, v = w[j]; r += sd[k]*v; g += sd[k+1]*v; b += sd[k+2]*v; al += sd[k+3]*v; }
+      const o = (y*dw + x)*4; tmp[o] = r; tmp[o+1] = g; tmp[o+2] = b; tmp[o+3] = al;
+    }
+    if(y % 128 === 0){ setBar(.5*y/sh); await tick(); }
+  }
+  const out = new ImageData(dw, dh), od = out.data;
+  for(let y = 0; y < dh; y++){
+    const w = vw[y], a = vs[y];
+    for(let x = 0; x < dw; x++){
+      let r = 0, g = 0, b = 0, al = 0;
+      for(let j = 0; j < w.length; j++){ const k = ((a + j)*dw + x)*4, v = w[j]; r += tmp[k]*v; g += tmp[k+1]*v; b += tmp[k+2]*v; al += tmp[k+3]*v; }
+      const o = (y*dw + x)*4; od[o] = r; od[o+1] = g; od[o+2] = b; od[o+3] = al;
+    }
+    if(y % 128 === 0){ setBar(.5 + .5*y/dh); await tick(); }
+  }
+  const c = document.createElement('canvas'); c.width = dw; c.height = dh; c.getContext('2d').putImageData(out, 0, 0); return c;
+}
+
+// ---------- Box blur (dipakai untuk unsharp mask & tepi) ----------
+function boxBlur(a, w, h, r, st, off){
+  const t = new Float32Array(Math.max(w, h)), k = 1/(2*r + 1), cl = (v, m) => v < 0 ? 0 : v > m ? m : v;
+  for(let y = 0; y < h; y++){
+    const base = y*w; let s = 0;
+    for(let i = -r; i <= r; i++) s += a[(base + cl(i, w-1))*st + off];
+    for(let x = 0; x < w; x++){ t[x] = s*k; s += a[(base + cl(x+r+1, w-1))*st + off] - a[(base + cl(x-r, w-1))*st + off]; }
+    for(let x = 0; x < w; x++) a[(base + x)*st + off] = t[x];
+  }
+  for(let x = 0; x < w; x++){
+    let s = 0;
+    for(let i = -r; i <= r; i++) s += a[(cl(i, h-1)*w + x)*st + off];
+    for(let y = 0; y < h; y++){ t[y] = s*k; s += a[(cl(y+r+1, h-1)*w + x)*st + off] - a[(cl(y-r, h-1)*w + x)*st + off]; }
+    for(let y = 0; y < h; y++) a[(y*w + x)*st + off] = t[y];
+  }
+}
+function rangeFilter(Y, w, h, r){
+  const mn = new Uint8Array(w*h), mx = new Uint8Array(w*h), tn = new Uint8Array(w*h), tx = new Uint8Array(w*h);
+  for(let y = 0; y < h; y++){ const b = y*w; for(let x = 0; x < w; x++){
+    let lo = 255, hi = 0; const e = Math.min(w-1, x+r);
+    for(let i = Math.max(0, x-r); i <= e; i++){ const v = Y[b+i]; if(v < lo) lo = v; if(v > hi) hi = v; }
+    tn[b+x] = lo; tx[b+x] = hi; } }
+  for(let x = 0; x < w; x++) for(let y = 0; y < h; y++){
+    let lo = 255, hi = 0; const e = Math.min(h-1, y+r);
+    for(let i = Math.max(0, y-r); i <= e; i++){ const o = i*w + x; if(tn[o] < lo) lo = tn[o]; if(tx[o] > hi) hi = tx[o]; }
+    mn[y*w + x] = lo; mx[y*w + x] = hi; }
+  return [mn, mx];
+}
+function unsharp(c, amount, clarity = 0){
+  if(amount <= 0 && clarity <= 0) return c;
+  const w = c.width, h = c.height, n = w*h, x = c.getContext('2d'), id = x.getImageData(0, 0, w, h), d = id.data;
+  const Y = new Uint8ClampedArray(n), L = Math.max(w, h);
+  for(let i = 0; i < n; i++){ const k = i*4; Y[i] = .299*d[k] + .587*d[k+1] + .114*d[k+2]; }
+  const b1 = new Uint8ClampedArray(Y), r1 = Math.max(1, Math.round(L/2400));
+  for(let p = 0; p < 3; p++) boxBlur(b1, w, h, r1, 1, 0);
+  let b2 = null;
+  if(clarity > 0){ b2 = new Uint8ClampedArray(Y); const r2 = Math.max(3, Math.round(L/400)); for(let p = 0; p < 3; p++) boxBlur(b2, w, h, r2, 1, 0); }
+  const [mn, mx] = rangeFilter(Y, w, h, Math.max(2, Math.round(L/1600)));
+  for(let i = 0; i < n; i++){
+    let dv = 0; const d1 = Y[i] - b1[i];
+    if(amount > 0 && (d1 > 2 || d1 < -2)) dv += amount*d1;
+    if(b2) dv += clarity*(Y[i] - b2[i]);
+    const lo = mn[i] - Y[i], hi = mx[i] - Y[i];    // anti-halo: tidak boleh melewati nilai tetangga terdekat
+    if(dv > hi) dv = hi; else if(dv < lo) dv = lo;
+    const k = i*4; d[k] += dv; d[k+1] += dv; d[k+2] += dv;
+  }
+  x.putImageData(id, 0, 0); return c;
+}
+
+// ---------- Pemulihan wajah: YuNet (deteksi) + GFPGAN 1.4 (pemulih), jalan di perangkat ----------
+const HFM = 'https://huggingface.co/openpixels-app/browser-models/resolve/main/', sess = {};
+async function modelSession(file, eps){
+  if(sess[file]) return sess[file];
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  const buf = await fetchModel(HFM + file);
+  setStatus('Memuat model ' + file + '…'); await tick();
+  try { sess[file] = await ort.InferenceSession.create(buf, { executionProviders: eps }); }
+  catch(e){ sess[file] = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] }); }
+  return sess[file];
+}
+function iou(a, b){
+  const x1 = Math.max(a[0], b[0]), y1 = Math.max(a[1], b[1]), x2 = Math.min(a[2], b[2]), y2 = Math.min(a[3], b[3]);
+  const i = Math.max(0, x2-x1)*Math.max(0, y2-y1), u = (a[2]-a[0])*(a[3]-a[1]) + (b[2]-b[0])*(b[3]-b[1]) - i;
+  return u > 0 ? i/u : 0;
+}
+async function detectFaces(c){
+  const s = await modelSession('face_detection_yunet_2023mar.onnx', ['wasm']), S = 640, k = S/Math.max(c.width, c.height);
+  const t = document.createElement('canvas'); t.width = S; t.height = S;
+  const tx = t.getContext('2d', { willReadFrequently: true }); tx.fillStyle = '#000'; tx.fillRect(0, 0, S, S);
+  tx.drawImage(c, 0, 0, Math.round(c.width*k), Math.round(c.height*k));
+  const px = tx.getImageData(0, 0, S, S).data, inp = new Float32Array(3*S*S), pl = S*S;
+  for(let i = 0; i < pl; i++){ inp[i] = px[i*4+2]; inp[pl+i] = px[i*4+1]; inp[2*pl+i] = px[i*4]; }   // BGR 0-255
+  const o = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, S, S]) });
+  const get = n => { if(!o[n]) throw new Error('keluaran detektor wajah tidak dikenali: ' + s.outputNames.join(',')); return o[n].data; };
+  const all = [], cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  for(const st of [8, 16, 32]){
+    const cls = get('cls_' + st), obj = get('obj_' + st), bb = get('bbox_' + st), kp = get('kps_' + st), cols = S/st;
+    for(let i = 0; i < cols*cols; i++){
+      const sc = Math.sqrt(cl(cls[i])*cl(obj[i])); if(sc < .6) continue;
+      const r = Math.floor(i/cols), cc = i % cols, cx = (cc + bb[i*4])*st, cy = (r + bb[i*4+1])*st, w = Math.exp(bb[i*4+2])*st, h = Math.exp(bb[i*4+3])*st, pts = [];
+      for(let j = 0; j < 5; j++) pts.push([(kp[i*10+j*2] + cc)*st/k, (kp[i*10+j*2+1] + r)*st/k]);
+      all.push({ sc, box: [(cx-w/2)/k, (cy-h/2)/k, (cx+w/2)/k, (cy+h/2)/k], pts });
+    }
+  }
+  all.sort((a, b) => b.sc - a.sc); const keep = [];
+  for(const f of all) if(keep.every(g => iou(f.box, g.box) < .3)) keep.push(f);
+  return keep.slice(0, 8);
+}
+function simEst(P, Q){   // transformasi kemiripan (skala, putar, geser) dari titik P ke Q, kuadrat terkecil
+  const n = P.length; let mpx = 0, mpy = 0, mqx = 0, mqy = 0;
+  for(let i = 0; i < n; i++){ mpx += P[i][0]/n; mpy += P[i][1]/n; mqx += Q[i][0]/n; mqy += Q[i][1]/n; }
+  let sa = 0, sb = 0, sd = 0;
+  for(let i = 0; i < n; i++){ const x = P[i][0]-mpx, y = P[i][1]-mpy, u = Q[i][0]-mqx, v = Q[i][1]-mqy; sa += x*u + y*v; sb += x*v - y*u; sd += x*x + y*y; }
+  const a = sa/sd, b = sb/sd; return { a, b, tx: mqx - (a*mpx - b*mpy), ty: mqy - (b*mpx + a*mpy), det: a*a + b*b };
+}
+function bil(d, w, h, x, y, ch){   // sampel bilinear dari RGBA
+  const x0 = Math.max(0, Math.min(w-1, Math.floor(x))), y0 = Math.max(0, Math.min(h-1, Math.floor(y))), x1 = Math.min(w-1, x0+1), y1 = Math.min(h-1, y0+1), fx = Math.max(0, Math.min(1, x-x0)), fy = Math.max(0, Math.min(1, y-y0));
+  const g = (xx, yy) => d[(yy*w + xx)*4 + ch];
+  return (g(x0, y0)*(1-fx) + g(x1, y0)*fx)*(1-fy) + (g(x0, y1)*(1-fx) + g(x1, y1)*fx)*fy;
+}
+async function restoreFaces(c){
+  setStatus('Mencari wajah…'); const faces = await detectFaces(c);
+  if(!faces.length) return [c, 0];
+  const g = await modelSession('gfpgan_1.4_w16.onnx', ['webgpu', 'wasm']), W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true });
+  const id = x.getImageData(0, 0, W, H), d = id.data, kf = +$('fk').value/100, pl = 512*512;
+  const TP = [[.37691676, .46864664], [.62285697, .46912813], [.50123859, .61331904], [.39308822, .72541100], [.61150205, .72490465]].map(p => [p[0]*512, p[1]*512]);
+  let n = 0;
+  for(const f of faces){
+    n++; setStatus('Memulihkan wajah ' + n + ' dari ' + faces.length + '…'); setBar(n/faces.length); await tick();
+    const p = f.pts, e = [p[0], p[1]].sort((u, v) => u[0] - v[0]), m = [p[3], p[4]].sort((u, v) => u[0] - v[0]);
+    const T = simEst([e[0], e[1], p[2], m[0], m[1]], TP), inp = new Float32Array(3*pl);
+    for(let v = 0; v < 512; v++) for(let u = 0; u < 512; u++){
+      const sx = (T.a*(u-T.tx) + T.b*(v-T.ty))/T.det, sy = (-T.b*(u-T.tx) + T.a*(v-T.ty))/T.det, i = v*512 + u;
+      for(let ch = 0; ch < 3; ch++) inp[ch*pl + i] = (bil(d, W, H, sx, sy, ch)/255 - .5)/.5;
+    }
+    const od = (await g.run({ [g.inputNames[0]]: new ort.Tensor('float32', inp, [1, 3, 512, 512]) }))[g.outputNames[0]].data;
+    const cs = [[0, 0], [512, 0], [0, 512], [512, 512]].map(([u, v]) => [(T.a*(u-T.tx) + T.b*(v-T.ty))/T.det, (-T.b*(u-T.tx) + T.a*(v-T.ty))/T.det]);
+    const bx0 = Math.max(0, Math.floor(Math.min(...cs.map(q => q[0])))), bx1 = Math.min(W-1, Math.ceil(Math.max(...cs.map(q => q[0])))), by0 = Math.max(0, Math.floor(Math.min(...cs.map(q => q[1])))), by1 = Math.min(H-1, Math.ceil(Math.max(...cs.map(q => q[1]))));
+    const rest = new Uint8ClampedArray(pl*4); for(let i = 0; i < pl; i++){ for(let ch = 0; ch < 3; ch++) rest[i*4+ch] = (od[ch*pl + i]*.5 + .5)*255; rest[i*4+3] = 255; }
+    for(let y = by0; y <= by1; y++) for(let xx = bx0; xx <= bx1; xx++){
+      const u = T.a*xx - T.b*y + T.tx, v = T.b*xx + T.a*y + T.ty; if(u < 1 || v < 1 || u > 510 || v > 510) continue;
+      const dx = (u-256)/232, dy = (v-262)/250, dd = Math.sqrt(dx*dx + dy*dy); if(dd >= 1) continue;
+      let q = Math.min(1, (1-dd)/.3); q = q*q*(3 - 2*q)*kf; const o = (y*W + xx)*4;
+      for(let ch = 0; ch < 3; ch++) d[o+ch] = d[o+ch]*(1-q) + bil(rest, 512, 512, u, v, ch)*q;
+    }
+  }
+  x.putImageData(id, 0, 0); return [c, n];
+}
+
+// ---------- Mesin Jernih: buatan sendiri, tanpa model, jalan offline ----------
+// Alur: bersihkan artefak (guided filter) -> perbesar Lanczos + back-projection -> pertegas tepi (shock filter) -> hidupkan detail (lapisan detail tanpa halo)
+function gf(I, P, w, h, r, eps){   // guided filter: menghaluskan tapi menjaga tepi
+  const n = w*h, mI = new Float32Array(I), mP = new Float32Array(P), cI = new Float32Array(n), cP = new Float32Array(n);
+  for(let i = 0; i < n; i++){ cI[i] = I[i]*I[i]; cP[i] = I[i]*P[i]; }
+  [mI, mP, cI, cP].forEach(a => boxBlur(a, w, h, r, 1, 0));
+  for(let i = 0; i < n; i++){ const a = (cP[i] - mI[i]*mP[i]) / (cI[i] - mI[i]*mI[i] + eps); cI[i] = a; cP[i] = mP[i] - a*mI[i]; }
+  boxBlur(cI, w, h, r, 1, 0); boxBlur(cP, w, h, r, 1, 0);
+  for(let i = 0; i < n; i++) mI[i] = cI[i]*I[i] + cP[i];
+  return mI;
+}
+async function eachBand(c, pad, fn){   // proses per pita baris agar hemat memori di HP
+  const w = c.width, h = c.height, x = c.getContext('2d', { willReadFrequently: true }), H = 480;
+  for(let y0 = 0; y0 < h; y0 += H){
+    const a = Math.max(0, y0 - pad), b = Math.min(h, y0 + H + pad), id = x.getImageData(0, a, w, b - a), y1 = Math.min(h, y0 + H);
+    fn(id.data, w, b - a);
+    x.putImageData(id, 0, a, 0, y0 - a, w, y1 - y0);
+    setBar(y1/h); await tick();
+  }
+}
+function cleanBand(d, w, h, amt){   // buang blok JPEG, noise, dan warna bercak, tepi tetap utuh
+  const n = w*h, Y = new Float32Array(n), Cb = new Float32Array(n), Cr = new Float32Array(n);
+  for(let i = 0, k = 0; i < n; i++, k += 4){ const y = .299*d[k] + .587*d[k+1] + .114*d[k+2]; Y[i] = y; Cb[i] = d[k+2] - y; Cr[i] = d[k] - y; }
+  const Ys = gf(Y, Y, w, h, 2, Math.pow(3 + 14*amt, 2)), Bs = gf(Y, Cb, w, h, 5, Math.pow(8 + 20*amt, 2)), Rs = gf(Y, Cr, w, h, 5, Math.pow(8 + 20*amt, 2)), ca = Math.min(1, amt*1.5);
+  for(let i = 0, k = 0; i < n; i++, k += 4){
+    const y = Y[i] + (Ys[i] - Y[i])*amt*.9, cb = Cb[i] + (Bs[i] - Cb[i])*ca, cr = Cr[i] + (Rs[i] - Cr[i])*ca, r = y + cr, b = y + cb;
+    d[k] = r; d[k+1] = (y - .299*r - .114*b)/.587; d[k+2] = b;
+  }
+}
+async function backProject(up, ref){   // iterative back-projection: hasil dipaksa cocok dengan gambar asli saat diperkecil
+  const W = up.width, H = up.height, w = ref.width, h = ref.height, rd = ref.getContext('2d').getImageData(0, 0, w, h).data;
+  for(let it = 0; it < 2; it++){
+    setStatus('Menyempurnakan detail (' + (it+1) + '/2)…');
+    const dd = (await lanczos(up, w, h)).getContext('2d').getImageData(0, 0, w, h).data, e = new ImageData(w, h), ed = e.data;
+    for(let i = 0; i < ed.length; i += 4){ ed[i] = 128 + (rd[i] - dd[i])*2; ed[i+1] = 128 + (rd[i+1] - dd[i+1])*2; ed[i+2] = 128 + (rd[i+2] - dd[i+2])*2; ed[i+3] = 255; }
+    const ec = document.createElement('canvas'); ec.width = w; ec.height = h; ec.getContext('2d').putImageData(e, 0, 0);
+    const eu = (await lanczos(ec, W, H)).getContext('2d').getImageData(0, 0, W, H).data, ux = up.getContext('2d'), ui = ux.getImageData(0, 0, W, H), u = ui.data;
+    for(let i = 0; i < u.length; i += 4){ u[i] += (eu[i] - 128)*.45; u[i+1] += (eu[i+1] - 128)*.45; u[i+2] += (eu[i+2] - 128)*.45; }
+    ux.putImageData(ui, 0, 0);
+  }
+  return up;
+}
+function shockBand(d, w, h, s){   // memperpendek transisi tepi yang melebar akibat pembesaran, tanpa overshoot
+  const n = w*h, Y0 = new Float32Array(n), Y = new Float32Array(n), B = new Float32Array(n);
+  for(let i = 0, k = 0; i < n; i++, k += 4) Y0[i] = Y[i] = .299*d[k] + .587*d[k+1] + .114*d[k+2];
+  const [mn, mx] = rangeFilter(new Uint8ClampedArray(Y0), w, h, 1), dt = .15 + .35*s;
+  for(let it = 0; it < 2; it++){
+    B.set(Y); boxBlur(B, w, h, 1, 1, 0);
+    for(let y = 1; y < h-1; y++) for(let x = 1; x < w-1; x++){
+      const i = y*w + x, lap = B[i-1] + B[i+1] + B[i-w] + B[i+w] - 4*B[i];
+      if(lap > .5 || lap < -.5){ const gx = (Y[i+1] - Y[i-1])*.5, gy = (Y[i+w] - Y[i-w])*.5, g = Math.sqrt(gx*gx + gy*gy); Y[i] += lap > 0 ? -dt*g : dt*g; }
+    }
+  }
+  for(let i = 0, k = 0; i < n; i++, k += 4){
+    let dv = Y[i] - Y0[i]; const lo = mn[i] - Y0[i], hi = mx[i] - Y0[i];
+    if(dv > hi) dv = hi; else if(dv < lo) dv = lo;
+    d[k] += dv; d[k+1] += dv; d[k+2] += dv;
+  }
+}
+function detailBand(d, w, h, s, cl, r){   // lapisan detail dari guided filter: tidak ada halo, noise kecil tidak ikut dikuatkan
+  const n = w*h, Y = new Float32Array(n);
+  for(let i = 0, k = 0; i < n; i++, k += 4) Y[i] = .299*d[k] + .587*d[k+1] + .114*d[k+2];
+  const b1 = gf(Y, Y, w, h, r, 144), g1 = .2 + 1.6*s, b2 = cl > 0 ? gf(Y, Y, w, h, r*4, 400) : null;
+  for(let i = 0, k = 0; i < n; i++, k += 4){
+    const d1 = Y[i] - b1[i], a = d1 < 0 ? -d1 : d1; let dv = d1*g1*a/(a + 4);
+    if(b2) dv += (Y[i] - b2[i])*cl*.6;
+    dv += (Math.random() - .5)*1.4;                 // butiran halus agar hasil tidak terlihat seperti plastik
+    if(dv > 40) dv = 40; else if(dv < -40) dv = -40;
+    d[k] += dv; d[k+1] += dv; d[k+2] += dv;
+  }
+}
+async function runPro(target){
+  const s = +$('sharp').value/100, cl = +$('clar').value/100, den = +$('den').value/100;
+  const [W, H] = dimsFor(srcImg.naturalWidth, srcImg.naturalHeight, Math.min(8192, target));
+  let c = document.createElement('canvas'); c.width = srcImg.naturalWidth; c.height = srcImg.naturalHeight;
+  c.getContext('2d', { willReadFrequently: true }).drawImage(srcImg, 0, 0);
+  if(den > 0){ setStatus('Membersihkan noise dan artefak…'); await eachBand(c, 18, (d, w, h) => cleanBand(d, w, h, den)); }
+  let up = c;
+  if(W !== c.width || H !== c.height){
+    setStatus('Memperbesar…'); up = await lanczos(c, W, H);
+    if(W > c.width*1.1) up = await backProject(up, c);
+  }
+  const r = Math.max(2, Math.round(Math.max(W, H)/1000));
+  setStatus('Mempertegas tepi…'); await eachBand(up, 6, (d, w, h) => shockBand(d, w, h, s));
+  setStatus('Menghidupkan detail…'); await eachBand(up, (cl > 0 ? 12 : 3)*r + 4, (d, w, h) => detailBand(d, w, h, s, cl, r));
+  return up;
+}
+
+// ---------- Mode cepat ----------
+async function runFast(target){
+  const [w, h] = dimsFor(srcImg.naturalWidth, srcImg.naturalHeight, target);
+  setStatus('Memperbesar dengan Lanczos…');
+  const c = await lanczos(srcImg, w, h);
+  setStatus('Menajamkan detail…'); await tick();
+  return unsharp(c, +$('sharp').value/100 * 1.3, +$('clar').value/100 * 0.3);
+}
+
+// ---------- Mode AI ----------
+$('kind').onchange = () => {
+  const k = $('kind').value; if(!k) return; const g = k === 'grafis';
+  $('mpre').selectedIndex = g ? 1 : 3; $('mpre').onchange();
+  $('sharp').value = g ? 35 : 45; $('clar').value = g ? 0 : 20; $('den').value = g ? 20 : 35; $('tta').checked = false;
+  $('sv').textContent = $('sharp').value; $('cl').textContent = $('clar').value; $('dv').textContent = $('den').value;
+};
+$('mpre').onchange = () => { $('tile').value = $('mpre').selectedOptions[0].dataset.tile; };
+async function fetchModel(url){
+  let cache = null;
+  try { cache = await caches.open('upscaler-models'); const hit = await cache.match(url); if(hit) return await hit.arrayBuffer(); } catch(e){}
+  setStatus('Mengunduh model (sekali saja)…');
+  const r = await fetch(url);
+  if(!r.ok) throw new Error('Model tidak bisa diunduh (' + r.status + '). Cek internet, atau pilih file .onnx sendiri di pengaturan model AI.');
+  if(cache){ try { await cache.put(url, r.clone()); } catch(e){} }
+  return await r.arrayBuffer();
+}
+async function getSession(){
+  const file = $('mfile').files[0], url = $('mpre').value;
+  const key = file ? 'f:' + file.name + file.size : 'u:' + url;
+  if(session && key === sessionKey) return session;
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+  if(file && !/\.onnx$/i.test(file.name)) throw new Error('File "' + file.name + '" bukan model. Pilih file berakhiran .onnx.');
+  let buf;
+  try { buf = file ? await file.arrayBuffer() : await fetchModel(url); }
+  catch(e){ if(!file && url.startsWith('./')) throw new Error('model.onnx tidak ditemukan di folder ini. Pilih model bawaan atau file .onnx sendiri.'); throw e; }
+  setStatus('Memuat model ke GPU/CPU…'); await tick();
+  const opt = { graphOptimizationLevel: 'all' };
+  try { session = await ort.InferenceSession.create(buf, { ...opt, executionProviders: ['webgpu', 'wasm'] }); }
+  catch(e){
+    if(/protobuf|parsing/i.test(String(e))) throw new Error('Isi file bukan model ONNX yang valid.');
+    session = await ort.InferenceSession.create(buf, { ...opt, executionProviders: ['wasm'] });
+  }
+  sessionKey = key; return session;
+}
+
+async function aiPass(srcI, target, tag){
+  const s = await getSession(), inName = s.inputNames[0], outName = s.outputNames[0];
+  let T = Math.max(32, parseInt($('tile').value) || 128);
+  try {
+    const m = s.inputMetadata && (s.inputMetadata[inName] || (Array.isArray(s.inputMetadata) && s.inputMetadata.find(x => x.name === inName)));
+    const sh = m && (m.shape || m.dimensions);
+    if(sh && typeof sh[2] === 'number' && sh[2] > 0) T = sh[2];
+  } catch(e){}
+  const P = Math.min(24, Math.floor(T/4)), C = T - 2*P;   // overlap lebih lebar = sambungan antar tile tak terlihat
+  const probe = await s.run({ [inName]: new ort.Tensor('float32', new Float32Array(3*T*T), [1,3,T,T]) });
+  const sc = Math.round(probe[outName].dims[2] / T);
+
+  const need = Math.ceil(target / sc), sw0 = srcI.naturalWidth || srcI.width, sh0 = srcI.naturalHeight || srcI.height;
+  const [iw, ih] = Math.max(sw0, sh0) > need ? dimsFor(sw0, sh0, need) : [sw0, sh0];
+  const base = (iw === sw0 && ih === sh0) ? toCanvas(srcI) : await lanczos(srcI, iw, ih);
+  const px = base.getContext('2d').getImageData(0, 0, iw, ih).data;
+
+  const out = document.createElement('canvas'); out.width = iw*sc; out.height = ih*sc;
+  const octx = out.getContext('2d');
+  const cols = Math.ceil(iw/C), rows = Math.ceil(ih/C), total = cols*rows; let n = 0;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v, inp = new Float32Array(3*T*T), plane = T*T, tta = $('tta').checked, inpF = tta ? new Float32Array(3*T*T) : null;
+  for(let ty = 0; ty < rows; ty++) for(let tx = 0; tx < cols; tx++){
+    const x0 = tx*C, y0 = ty*C;
+    for(let j = 0; j < T; j++){
+      const sy = clamp(y0 - P + j, 0, ih-1);
+      for(let i = 0; i < T; i++){
+        const sx = clamp(x0 - P + i, 0, iw-1), k = (sy*iw + sx)*4, o = j*T + i;
+        inp[o] = px[k]/255; inp[plane+o] = px[k+1]/255; inp[2*plane+o] = px[k+2]/255;
+      }
+    }
+    const res = await s.run({ [inName]: new ort.Tensor('float32', inp, [1,3,T,T]) });
+    let d2 = null;
+    if(tta){
+      for(let c = 0; c < 3; c++) for(let j = 0; j < T; j++) for(let i = 0; i < T; i++) inpF[c*plane + j*T + i] = inp[c*plane + j*T + (T-1-i)];
+      d2 = (await s.run({ [inName]: new ort.Tensor('float32', inpF, [1,3,T,T]) }))[outName].data;
+    }
+    const d = res[outName].data, OT = T*sc, op = OT*OT, cw = Math.min(C, iw - x0), ch = Math.min(C, ih - y0);
+    const img = octx.createImageData(cw*sc, ch*sc), w = cw*sc;
+    for(let j = 0; j < ch*sc; j++) for(let i = 0; i < w; i++){
+      const rb = (P*sc + j)*OT, src = rb + P*sc + i, srf = rb + (OT - 1 - (P*sc + i)), dst = (j*w + i)*4;
+      let r = d[src], g = d[op+src], b = d[2*op+src];
+      if(d2){ r = (r + d2[srf])*.5; g = (g + d2[op+srf])*.5; b = (b + d2[2*op+srf])*.5; }
+      img.data[dst] = clamp(r*255, 0, 255); img.data[dst+1] = clamp(g*255, 0, 255);
+      img.data[dst+2] = clamp(b*255, 0, 255); img.data[dst+3] = 255;
+    }
+    octx.putImageData(img, x0*sc, y0*sc);
+    n++; setBar(n/total); setStatus(tag + 'Memproses tile ' + n + ' dari ' + total + '…'); await tick();
+  }
+  return out;
+}
+async function runAI(target){
+  const L = c => Math.max(c.naturalWidth || c.width, c.naturalHeight || c.height);
+  let inp0 = srcImg; const den = +$('den').value/100;
+  if(den > 0){   // buang blok JPEG dulu agar AI tidak ikut memperbesar kotorannya
+    setStatus('Membersihkan artefak sebelum AI…');
+    const c = document.createElement('canvas'); c.width = srcImg.naturalWidth; c.height = srcImg.naturalHeight;
+    c.getContext('2d', { willReadFrequently: true }).drawImage(srcImg, 0, 0);
+    await eachBand(c, 18, (d, w, h) => cleanBand(d, w, h, den*.7)); inp0 = c;
+  }
+  let out = await aiPass(inp0, target, '');
+  // gambar kecil: 1 kali AI (x4) belum cukup untuk target, jadi ulangi agar tidak diregangkan (penyebab blur)
+  if(L(out) < target*0.95 && $('kind').value !== 'grafis'){ out = await aiPass(out, target, 'Tahap 2 dari 2. '); }
+  const [fw, fh] = dimsFor(srcImg.naturalWidth, srcImg.naturalHeight, target);
+  setStatus('Merapikan hasil akhir…');
+  const fin = (out.width === fw && out.height === fh) ? out : await lanczos(out, fw, fh);
+  const r = Math.max(2, Math.round(Math.max(fin.width, fin.height)/1000)), s = +$('sharp').value/100*.6, cl = +$('clar').value/100*.6;
+  setStatus('Memoles detail akhir…');
+  await eachBand(fin, (cl > 0 ? 12 : 3)*r + 4, (d, w, h) => detailBand(d, w, h, s, cl, r));   // tanpa halo
+  return fin;
+}
+
+// ---------- Hapus latar belakang ----------
+const BG_URLS = {
+  hi: ['https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model.onnx', 'https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx'],
+  lo: ['https://huggingface.co/briaai/RMBG-1.4/resolve/main/onnx/model_quantized.onnx']
+};
+const BG_LOCAL = ['./rmbg.onnx'];   // cadangan: file model RMBG-1.4 (.onnx) bernama rmbg.onnx di folder yang sama
+const bgSessions = {};
+async function bgSession(q){
+  if(bgSessions[q]) return bgSessions[q];
+  ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/';
+  ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
+  let buf, lastErr;
+  for(const u of [...BG_URLS[q], ...BG_LOCAL]){
+    try { setStatus(q === 'hi' && /model\.onnx$/.test(u) ? 'Mengunduh model akurat (±176 MB, sekali saja)…' : 'Mengunduh model…'); buf = await fetchModel(u); break; } catch(e){ lastErr = e; }
+  }
+  if(!buf) throw new Error('Model penghapus latar tidak bisa diunduh dari Hugging Face. Cek internet/VPN, atau unduh model RMBG-1.4 dari Hugging Face (folder onnx), ganti namanya jadi rmbg.onnx, lalu taruh di folder yang sama dengan file HTML ini. Detail: ' + (lastErr && lastErr.message || lastErr));
+  setStatus('Memuat model penghapus latar…'); await tick();
+  try { bgSessions[q] = await ort.InferenceSession.create(buf, { executionProviders: ['wasm'] }); }
+  catch(e){ throw new Error('Gagal menjalankan engine AI (wasm tidak bisa dimuat dari jsDelivr). Coba aktifkan VPN atau ganti DNS, lalu muat ulang halaman. Detail: ' + (e && e.message || e)); }
+  return bgSessions[q];
+}
+// Jalankan model; rata-rata prediksi gambar asli + cermin (TTA) supaya mask lebih stabil
+async function bgInfer(sessB, srcCanvas, S, flip){
+  const ic = document.createElement('canvas'); ic.width = S; ic.height = S;
+  const ix = ic.getContext('2d', { willReadFrequently: true });
+  if(flip){ ix.translate(S, 0); ix.scale(-1, 1); }
+  ix.imageSmoothingQuality = 'high'; ix.drawImage(srcCanvas, 0, 0, S, S);
+  const px = ix.getImageData(0, 0, S, S).data, N = S*S, inp = new Float32Array(3*N);
+  for(let i = 0; i < N; i++){ inp[i] = px[i*4]/255 - 0.5; inp[N+i] = px[i*4+1]/255 - 0.5; inp[2*N+i] = px[i*4+2]/255 - 0.5; }
+  const feeds = {}; feeds[sessB.inputNames[0]] = new ort.Tensor('float32', inp, [1, 3, S, S]);
+  const res = await sessB.run(feeds), o = Float32Array.from(res[sessB.outputNames[0]].data);
+  let mn = Infinity, mx = -Infinity;
+  for(let i = 0; i < N; i++){ if(o[i] < mn) mn = o[i]; if(o[i] > mx) mx = o[i]; }
+  const rng = (mx - mn) || 1;
+  for(let i = 0; i < N; i++) o[i] = (o[i] - mn)/rng;
+  if(flip) for(let y = 0; y < S; y++) for(let x = 0; x < S/2; x++){ const a = y*S + x, b = y*S + S-1-x, t = o[a]; o[a] = o[b]; o[b] = t; }
+  return o;
+}
+// Koreksi tepi berbasis warna: perkirakan warna objek (F) & latar (B) di sekitar tepi, lalu alpha = posisi warna piksel di antara B dan F
+function guidedRefine(d, raw, w, h){
+  const n = w*h; if(n > 8e6) return;
+  const r = Math.max(3, Math.round(Math.max(w, h)/200)), RR = r*3;
+  const mP = new Float32Array(n); for(let i = 0; i < n; i++) mP[i] = raw[i]/255;
+  boxBlur(mP, w, h, r, 1, 0);
+  const mk = () => new Float32Array(n), FR = mk(), FG = mk(), FB = mk(), FW = mk(), BR = mk(), BG = mk(), BB = mk(), BW = mk();
+  for(let i = 0; i < n; i++){
+    const f = mP[i] > 0.995 ? 1 : 0, g = mP[i] < 0.005 ? 1 : 0, o = i*4;
+    FW[i] = f; FR[i] = d[o]*f; FG[i] = d[o+1]*f; FB[i] = d[o+2]*f;
+    BW[i] = g; BR[i] = d[o]*g; BG[i] = d[o+1]*g; BB[i] = d[o+2]*g;
+  }
+  for(const a of [FR, FG, FB, FW, BR, BG, BB, BW]) boxBlur(a, w, h, RR, 1, 0);
+  for(let i = 0; i < n; i++){
+    if(!(mP[i] > 0.02 && mP[i] < 0.98)) continue;
+    const fw = FW[i], bw = BW[i]; if(fw < 0.02 || bw < 0.02) continue;
+    const fr = FR[i]/fw, fg = FG[i]/fw, fb = FB[i]/fw, br = BR[i]/bw, bgc = BG[i]/bw, bb = BB[i]/bw;
+    const vr = fr - br, vg = fg - bgc, vb = fb - bb, vv = vr*vr + vg*vg + vb*vb;
+    if(vv < 900) continue;                                   // warna objek & latar terlalu mirip: percayai model
+    const o = i*4, cr = d[o] - br, cg = d[o+1] - bgc, cb = d[o+2] - bb;
+    const t = (cr*vr + cg*vg + cb*vb)/vv, er = cr - t*vr, eg = cg - t*vg, eb = cb - t*vb;
+    if(er*er + eg*eg + eb*eb > Math.min(1600, 0.15*vv)) continue;   // piksel tidak cocok dengan garis warna: percayai model
+    const ae = (t < 0 ? 0 : t > 1 ? 1 : t)*255, k = Math.min(1, (Math.sqrt(vv) - 30)/40)*0.95;
+    raw[i] = raw[i]*(1 - k) + ae*k;
+  }
+}
+// Buang warna latar yang "menempel" di tepi: warna piksel tepi diganti rata-rata warna objek terdekat
+function decontam(){
+  const { w, h, rgb, orig, proc } = bg, n = w*h, d = rgb.data;
+  d.set(orig);
+  if(n > 12e6) return;
+  const rr = Math.max(3, Math.round(Math.max(w, h)/180));
+  const R = new Float32Array(n), G = new Float32Array(n), B = new Float32Array(n), W = new Float32Array(n);
+  for(let i = 0; i < n; i++){ const k = proc[i] >= 250 ? 1 : 0; W[i] = k; R[i] = orig[i*4]*k; G[i] = orig[i*4+1]*k; B[i] = orig[i*4+2]*k; }
+  boxBlur(R, w, h, rr, 1, 0); boxBlur(G, w, h, rr, 1, 0); boxBlur(B, w, h, rr, 1, 0); boxBlur(W, w, h, rr, 1, 0);
+  for(let i = 0; i < n; i++){
+    const a = proc[i]; if(a === 0 || a >= 250 || W[i] < 0.02) continue;
+    const m = Math.min(1, (250 - a)/125), wt = W[i];
+    d[i*4]   = orig[i*4]*(1-m)   + (R[i]/wt)*m;
+    d[i*4+1] = orig[i*4+1]*(1-m) + (G[i]/wt)*m;
+    d[i*4+2] = orig[i*4+2]*(1-m) + (B[i]/wt)*m;
+  }
+}
+// Latar polos (logo, teks, ilustrasi): warna latar dibaca dari pinggir gambar. Hasilnya null kalau pinggirnya tidak seragam.
+function detectSolid(d, w, h, force){
+  const pts = [], step = Math.max(1, Math.floor(2*(w + h)/4000));
+  const add = (x, y) => { const o = (y*w + x)*4; pts.push([d[o], d[o+1], d[o+2], d[o+3]]); };
+  for(let x = 0; x < w; x += step){ add(x, 0); add(x, h-1); }
+  for(let y = 0; y < h; y += step){ add(0, y); add(w-1, y); }
+  const med = k => { const a = pts.map(p => p[k]).sort((p, q) => p - q); return a[a.length >> 1]; };
+  if(med(3) < 128) return null;                               // gambar sudah transparan: pakai AI
+  const c = [med(0), med(1), med(2)]; let ok = 0;
+  for(const p of pts){ const dr = p[0]-c[0], dg = p[1]-c[1], db = p[2]-c[2]; if(dr*dr + dg*dg + db*db <= 196) ok++; }
+  return (force || ok/pts.length >= 0.95) ? c : null;
+}
+// Mask dari selisih warna terhadap latar. all=false: hanya latar yang tersambung ke tepi (bagian dalam huruf tetap utuh).
+function solidMask(d, w, h, c, all){
+  const n = w*h, FL = 60, LO = 12, dist = new Uint8Array(n), inb = new Uint8Array(n), raw = new Uint8ClampedArray(n);
+  for(let i = 0; i < n; i++){ const o = i*4, dr = d[o]-c[0], dg = d[o+1]-c[1], db = d[o+2]-c[2], v = Math.sqrt(dr*dr + dg*dg + db*db); dist[i] = v > 255 ? 255 : v; }
+  if(all){ for(let i = 0; i < n; i++) inb[i] = dist[i] < FL ? 1 : 0; }
+  else {
+    const st = new Int32Array(n); let sp = 0;
+    const seed = p => { if(!inb[p] && dist[p] < FL){ inb[p] = 1; st[sp++] = p; } };
+    for(let x = 0; x < w; x++){ seed(x); seed((h-1)*w + x); }
+    for(let y = 0; y < h; y++){ seed(y*w); seed(y*w + w-1); }
+    while(sp){
+      const p = st[--sp], x = p % w;
+      if(x > 0)       seed(p-1);
+      if(x < w-1)     seed(p+1);
+      if(p >= w)      seed(p-w);
+      if(p < n-w)     seed(p+w);
+    }
+  }
+  for(let i = 0; i < n; i++){ if(!inb[i]) raw[i] = 255; else { const t = (dist[i] - LO)/(FL - LO); raw[i] = t <= 0 ? 0 : t >= 1 ? 255 : Math.round(t*255); } }
+  return raw;
+}
+async function runBg(){
+  const w = srcImg.naturalWidth, h = srcImg.naturalHeight, S = 1024, N = S*S;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(srcImg, 0, 0); const rgb = x.getImageData(0, 0, w, h);
+  const mode = $('bgm').value, sol = mode === 'ai' ? null : detectSolid(rgb.data, w, h, mode === 'solid'), all = !!(sol && $('bgin').checked);
+  let raw;
+  if(sol){
+    setStatus('Latar polos terdeteksi. Memisahkan dengan presisi warna…'); setBar(0.5); await tick();
+    raw = solidMask(rgb.data, w, h, sol, all);
+  } else {
+    const q = $('bgq').value, sessB = await bgSession(q);
+    const src = document.createElement('canvas'); src.width = w; src.height = h;
+    src.getContext('2d').drawImage(srcImg, 0, 0);
+    setStatus('Memisahkan objek dari latar (1/2)…'); setBar(0.25); await tick();
+    const o1 = await bgInfer(sessB, src, S, false);
+    setStatus('Memisahkan objek dari latar (2/2)…'); setBar(0.55); await tick();
+    const o2 = await bgInfer(sessB, src, S, true);
+    setStatus('Merapikan tepi objek…'); setBar(0.8); await tick();
+    const mc = document.createElement('canvas'); mc.width = S; mc.height = S;
+    const mx2 = mc.getContext('2d'), md = mx2.createImageData(S, S);
+    for(let i = 0; i < N; i++){
+      let v = (o1[i] + o2[i])/2;
+      v = v < 0.06 ? 0 : v > 0.94 ? 1 : (v - 0.06)/0.88;      // buang bayangan samar, tegaskan objek
+      md.data[i*4] = md.data[i*4+1] = md.data[i*4+2] = 255; md.data[i*4+3] = Math.round(v*255);
+    }
+    mx2.putImageData(md, 0, 0);
+    x.clearRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; x.drawImage(mc, 0, 0, w, h);
+    const cut = x.getImageData(0, 0, w, h).data; raw = new Uint8ClampedArray(w*h);
+    for(let i = 0; i < raw.length; i++) raw[i] = cut[i*4+3];
+  }
+  guidedRefine(rgb.data, raw, w, h);
+  const cv = $('cv'); cv.width = w; cv.height = h;
+  bg = { w, h, rgb, orig: new Uint8ClampedArray(rgb.data), raw, proc: new Uint8ClampedArray(w*h), edit: new Uint8Array(w*h), ready: true, ctx: cv.getContext('2d'), solid: !!sol, all };
+  setStatus('Membersihkan tepi…'); await tick();
+  postBg(); refresh(); paintBg();
+}
+$('bgin').onchange = () => { if(bg && bg.solid && !busy) $('go').click(); };
+
+// komponen terhubung (flood fill 4 arah)
+function label(a, w, h, pred){
+  const n = w*h, lab = new Int32Array(n), sz = [0], tb = [0], st = new Int32Array(n); let c = 0;
+  for(let s = 0; s < n; s++){
+    if(lab[s] || !pred(a[s])) continue;
+    c++; let sp = 0, size = 0, t = 0; st[sp++] = s; lab[s] = c;
+    while(sp){
+      const p = st[--sp], x = p % w, y = (p - x)/w; size++;
+      if(!x || !y || x === w-1 || y === h-1) t = 1;
+      if(x > 0   && !lab[p-1] && pred(a[p-1])){ lab[p-1] = c; st[sp++] = p-1; }
+      if(x < w-1 && !lab[p+1] && pred(a[p+1])){ lab[p+1] = c; st[sp++] = p+1; }
+      if(y > 0   && !lab[p-w] && pred(a[p-w])){ lab[p-w] = c; st[sp++] = p-w; }
+      if(y < h-1 && !lab[p+w] && pred(a[p+w])){ lab[p+w] = c; st[sp++] = p+w; }
+    }
+    sz.push(size); tb.push(t);
+  }
+  return { lab, sz, tb };
+}
+// pelebaran mask biner (kotak) dengan jumlah kumulatif: cepat untuk gambar besar
+function dilate(m, w, h, R){
+  const P = new Int32Array(Math.max(w, h) + 1);
+  for(let y = 0; y < h; y++){
+    const b = y*w; P[0] = 0; for(let x = 0; x < w; x++) P[x+1] = P[x] + (m[b+x] ? 1 : 0);
+    for(let x = 0; x < w; x++){ const lo = x - R < 0 ? 0 : x - R, hi = x + R + 1 > w ? w : x + R + 1; m[b+x] = P[hi] - P[lo] > 0 ? 255 : 0; }
+  }
+  for(let x = 0; x < w; x++){
+    P[0] = 0; for(let y = 0; y < h; y++) P[y+1] = P[y] + (m[y*w+x] ? 1 : 0);
+    for(let y = 0; y < h; y++){ const lo = y - R < 0 ? 0 : y - R, hi = y + R + 1 > h ? h : y + R + 1; m[y*w+x] = P[hi] - P[lo] > 0 ? 255 : 0; }
+  }
+}
+function postBg(){
+  const { w, h, raw } = bg, n = w*h, a = new Uint8ClampedArray(raw);
+  const clean = +$('clean').value, soft = +$('soft').value, shift = +$('shift').value;
+  if(clean > 0){
+    const min = Math.max(24, Math.round(n*clean/10000));
+    // 1) buang bintik objek kecil yang terpisah, lalu singkirkan sisa halonya
+    // Bintik dinilai per KELOMPOK: bagian yang berdekatan (huruf dalam satu tulisan, detail di dekat logo) digabung dulu,
+    // jadi tulisan kecil yang dekat objek utama tidak ikut terhapus. Hanya bintik yang benar-benar terpisah jauh yang dibuang.
+    const dl = new Uint8ClampedArray(n); for(let i = 0; i < n; i++) dl[i] = a[i] > 40 ? 255 : 0;
+    dilate(dl, w, h, Math.max(4, Math.round(Math.max(w, h)/70)));
+    const f = label(dl, w, h, v => v > 0), cnt = new Float64Array(f.sz.length), keep = new Uint8ClampedArray(n);
+    for(let i = 0; i < n; i++) if(f.lab[i] && a[i] > 40) cnt[f.lab[i]]++;
+    for(let i = 0; i < n; i++) if(f.lab[i] && a[i] > 40 && cnt[f.lab[i]] >= min) keep[i] = 255;
+    boxBlur(keep, w, h, 3, 1, 0);
+    for(let i = 0; i < n; i++) if(!keep[i]) a[i] = 0;
+    // 2) tutup lubang kecil di dalam objek
+    if(!bg.all){
+      const g = label(a, w, h, v => v <= 40);
+      for(let i = 0; i < n; i++){ const l = g.lab[i]; if(l && !g.tb[l] && g.sz[l] < min) a[i] = 255; }
+    }
+  }
+  if(soft > 0){ boxBlur(a, w, h, soft, 1, 0); boxBlur(a, w, h, soft, 1, 0); }
+  const t = 128 + shift*22, k = 1 + soft*.5, lut = new Uint8ClampedArray(256);
+  for(let i = 0; i < 256; i++) lut[i] = (i - t)*k + 128 < 0 ? 0 : (i - t)*k + 128;   // kurva kontras = tepi tegas tapi tetap mulus
+  for(let i = 0; i < n; i++) bg.proc[i] = a[i] === 0 ? 0 : a[i] === 255 && shift >= 0 ? 255 : lut[a[i]];
+  decontam();
+  composeBg();
+}
+function composeBg(x0 = 0, y0 = 0, x1 = bg.w, y1 = bg.h){
+  const { w, rgb, proc, edit } = bg, d = rgb.data;
+  for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++){
+    const i = y*w + x, e = edit[i]; d[i*4+3] = e === 1 ? 0 : e === 2 ? 255 : proc[i];
+  }
+  bg.ctx.putImageData(rgb, 0, 0, x0, y0, x1 - x0, y1 - y0);
+}
+function paintBg(){
+  const v = $('bgc').value, box = $('bgw');
+  $('bgcol').classList.toggle('hide', v !== 'custom');
+  box.classList.toggle('ck', v === 'transparent');
+  box.style.background = v === 'transparent' ? '' : v === 'custom' ? $('bgcol').value : v;
+}
+let tm = 0;
+[['clean','cv1'],['soft','cv2'],['shift','cv3'],['bsz','cv4']].forEach(([id, lb]) => $(id).addEventListener('input', () => {
+  $(lb).textContent = $(id).value;
+  if(id !== 'bsz' && bg){ clearTimeout(tm); tm = setTimeout(postBg, 250); }
+}));
+$('bgc').onchange = paintBg; $('bgcol').oninput = paintBg;
+
+// kuas manual: hapus / pulihkan
+let brush = 1, down = false, lx = 0, ly = 0;
+$('bErase').onclick = () => { brush = 1; $('bErase').classList.add('on'); $('bRest').classList.remove('on'); };
+$('bRest').onclick = () => { brush = 2; $('bRest').classList.add('on'); $('bErase').classList.remove('on'); };
+$('bReset').onclick = () => { if(bg){ bg.edit.fill(0); composeBg(); } };
+function stamp(cx, cy){
+  const { w, h, edit } = bg, r = $('cv').getBoundingClientRect(), rad = (+$('bsz').value/2) * (w/r.width);
+  const x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(w, Math.ceil(cx + rad)), y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(h, Math.ceil(cy + rad));
+  for(let y = y0; y < y1; y++) for(let x = x0; x < x1; x++) if((x-cx)*(x-cx) + (y-cy)*(y-cy) <= rad*rad) edit[y*w + x] = brush;
+  composeBg(x0, y0, x1, y1);
+}
+function pt(e){ const r = $('cv').getBoundingClientRect(), k = bg.w/r.width; return [(e.clientX - r.left)*k, (e.clientY - r.top)*k]; }
+$('cv').onpointerdown = e => { if(!bg) return; down = true; $('cv').setPointerCapture(e.pointerId); [lx, ly] = pt(e); stamp(lx, ly); };
+$('cv').onpointermove = e => {
+  if(!down) return; const [x, y] = pt(e), st = Math.max(1, Math.ceil(Math.hypot(x-lx, y-ly)/Math.max(2, +$('bsz').value/6)));
+  for(let i = 1; i <= st; i++) stamp(lx + (x-lx)*i/st, ly + (y-ly)*i/st);
+  lx = x; ly = y;
+};
+$('cv').onpointerup = $('cv').onpointercancel = () => { down = false; };
+
+function tgt(){ const v = $('target').value, L = Math.max(srcImg.naturalWidth, srcImg.naturalHeight); return v[0] === 'x' ? Math.min(8192, L*(+v.slice(1))) : parseInt(v); }
+// ---------- Jalankan ----------
+$('go').onclick = async () => {
+  if(!srcImg) return;
+  $('go').disabled = true; setBusy(true); setBar(0); const t0 = performance.now();
+  try {
+    setStatus('Menyiapkan…'); await tick();
+    if(tool === 'up'){
+      const target = tgt(); let note = '';
+      const m = $('mode').value, L0 = Math.max(srcImg.naturalWidth, srcImg.naturalHeight);
+      if(m === 'ai' && target <= L0*1.3){ note = ' Gambar sudah besar, jadi dipakai Mesin Jernih (AI cocok untuk gambar kecil).'; outCanvas = await runPro(target); }
+      else if(m === 'ai'){
+        try { outCanvas = await runAI(target); }
+        catch(e){
+          console.warn(e); setBar(0); setStatus('Model AI tidak bisa dipakai di sini, otomatis pindah ke Mesin Jernih…'); await tick();
+          const why = /fetch/i.test(String(e && e.message || e)) ? 'tidak ada koneksi ke server model, biasanya karena dibuka di pratinjau' : (e && e.message || e);
+          note = ' Model AI gagal (' + why + '), jadi dipakai Mesin Jernih.'; outCanvas = await runPro(target);
+        }
+      } else outCanvas = m === 'fast' ? await runFast(target) : await runPro(target);
+      if($('face').checked){
+        try { const [cc, nf] = await restoreFaces(outCanvas); outCanvas = cc; note += nf ? ' Wajah dipulihkan: ' + nf + '.' : ' Tidak ada wajah yang terdeteksi.'; }
+        catch(e){ console.warn(e); note += ' Pemulihan wajah dilewati (' + (e && e.message || e) + ').'; }
+      }
+      $('after').src = outCanvas.toDataURL('image/jpeg', .92);
+      $('slider').value = 50; curView = 'cmp';
+      $('dim').textContent = 'Sebelum ' + srcImg.naturalWidth + ' × ' + srcImg.naturalHeight + ' px, sesudah ' + outCanvas.width + ' × ' + outCanvas.height + ' px. Geser garis untuk membandingkan dan zoom untuk melihat detail.' + note;
+    } else {
+      await runBg();
+      $('dim').textContent = (bg.solid ? 'Latar polos terdeteksi, jadi dipisahkan dengan presisi warna (tanpa AI). Untuk foto atau rambut, ganti Metode pemisahan ke AI saja. ' : '') + 'Masih ada yang kurang rapi? Pakai kuas hapus untuk membuang sisa latar, atau kuas pulihkan untuk mengembalikan bagian objek yang ikut terhapus.';
+    }
+    setBar(1); setStatus('Selesai dalam ' + ((performance.now()-t0)/1000).toFixed(1) + ' detik.', 'ok'); refresh();
+  } catch(e){
+    console.error(e);
+    setStatus((e && e.message ? e.message : String(e)) + (tool === 'up' ? ' Coba tile lebih kecil atau mode Cepat.' : ''), 'err');
+  }
+  $('go').disabled = false; setBusy(false);
+};
+
+// ---------- Unduh ----------
+function finalCanvas(jpg){
+  if(tool === 'up') return outCanvas;
+  const c = document.createElement('canvas'); c.width = bg.w; c.height = bg.h; const x = c.getContext('2d');
+  const v = $('bgc').value, col = v === 'custom' ? $('bgcol').value : v;
+  if(col !== 'transparent' || jpg){ x.fillStyle = col === 'transparent' ? '#ffffff' : col; x.fillRect(0, 0, c.width, c.height); }
+  x.drawImage($('cv'), 0, 0); return c;
+}
+const FMT = { png: ['image/png', 'png'], jpg: ['image/jpeg', 'jpg'], webp: ['image/webp', 'webp'] };
+const getBlob = (type, jpg) => new Promise(res => finalCanvas(jpg).toBlob(res, type, +$('qual').value/100));
+const fname = ext => (tool === 'up' ? 'upscaled-' + outCanvas.width + 'x' + outCanvas.height : 'tanpa-latar') + '.' + ext;
+$('fmt').onchange = () => $('qL').classList.toggle('hide', $('fmt').value === 'png');
+async function makeFile(){
+  const [type, ext] = FMT[$('fmt').value], blob = await getBlob(type, ext === 'jpg');
+  if(!blob) throw new Error('Gagal membuat file. Coba JPG, atau kecilkan target ke 2K.');
+  if(blob.type !== type){   // contoh: Safari belum bisa menyimpan WebP
+    const alt = blob.type === 'image/png' ? 'png' : ext;
+    setStatus('Browser ini tidak bisa menyimpan ' + ext.toUpperCase() + ', jadi disimpan sebagai ' + alt.toUpperCase() + '.', 'err');
+    return [blob, alt];
+  }
+  return [blob, ext];
+}
+async function download(){
+  try {
+    const [blob, ext] = await makeFile(), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = fname(ext);
+    document.body.appendChild(a); a.click(); a.remove();
+    if(blob.type === FMT[$('fmt').value][0]) setStatus('Mengunduh ' + fname(ext) + ' (' + (blob.size/1048576).toFixed(1) + ' MB). Jika tidak muncul, pakai tombol bagikan.', 'ok');
+  } catch(e){ setStatus(e.message, 'err'); }
+}
+async function share(){
+  try {
+    const [blob, ext] = await makeFile(), f = new File([blob], fname(ext), { type: blob.type });
+    await navigator.share({ files: [f] });
+  } catch(e){ if(e.name !== 'AbortError') setStatus('Menu bagikan tidak tersedia di perangkat ini.', 'err'); }
+}
+$('dl').onclick = download;
+if(window.parent !== window){
+  $('dlprod').classList.remove('hide');
+  $('dlprod').onclick = async () => {
+    try { const [blob] = await makeFile(); parent.postMessage({ studioFoto: blob }, '*'); setStatus('Dikirim ke dasbor. Pilih produknya di jendela yang muncul.', 'ok'); }
+    catch(e){ setStatus(e.message, 'err'); }
+  };
+}
+$('dlshare').onclick = share;
+if(!(navigator.share && navigator.canShare)) $('dlshare').classList.add('hide');
+fetch('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/package.json').then(r => { if(!r.ok) throw 0; }).catch(() => $('net').classList.remove('hide'));
+$('mode').onchange();
+refresh();
+// ---------- Tautan ke dasbor (hanya akun admin, hanya kalau file dasbor ada di folder yang sama) ----------
+const DASBOR_URL = 'dasbor.html';   // ganti kalau nama file dasbor Anda berbeda
+(async () => {
+  try {
+    if(window.frameElement) return;   // di dalam dasbor tidak perlu
+    const us = JSON.parse(localStorage.getItem('adm_users') || '[]'), sid = sessionStorage.getItem('stu_s') || localStorage.getItem('stu_s');
+    const u = us.find(x => x.id === sid); if(!u || u.peran === 'Pengguna') return;
+    const r = await fetch(DASBOR_URL, { method: 'HEAD' }); if(!r.ok) return;
+    $('mDash').classList.remove('hide'); $('mDash').onclick = () => { location.href = DASBOR_URL; };
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
