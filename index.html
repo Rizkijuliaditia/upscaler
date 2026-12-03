@@ -292,6 +292,37 @@ body.nav-open{overflow:hidden}
   .side .si{min-height:46px}
   .top h1{font-size:clamp(1.7rem,7vw,2.2rem)}
 }
+
+/* ===================== SIDEBAR LIPAT: REL IKON + SUB MENU ===================== */
+.side .si{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.side .si .ic{flex:none}
+.side .usr button{display:inline-flex;align-items:center;gap:8px}
+.side .sl{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:4px 0}
+.side .sl:hover{color:var(--ink)}
+.side .sl::after{content:"";width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .25s;flex:none}
+.side .sl[aria-expanded=false]::after{transform:rotate(-45deg)}
+.sg{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease}
+.sg.shut{grid-template-rows:0fr}
+.sgi{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.sg.shut>.sgi{visibility:hidden;transition:visibility 0s .25s}
+.sbtog{display:none;padding:8px 10px;flex:none}
+@media(min-width:961px){
+  .shell{grid-template-columns:var(--sw,76px) minmax(0,1fr);transition:grid-template-columns .3s ease}
+  .shell.exp{--sw:260px}
+  .sbtog{display:inline-flex}
+  .shell>.side{overflow-x:hidden}
+  .shell:not(.exp)>.side{padding:14px 10px}
+  .shell:not(.exp) .sbhead{justify-content:center}
+  .shell:not(.exp) .brand,.shell:not(.exp) .lbl,.shell:not(.exp) #usrn,.shell:not(.exp) .quota .qt,.shell:not(.exp) .quota .note{display:none}
+  .shell:not(.exp) .side .si,.shell:not(.exp) .side .usr button{justify-content:center;padding-left:0;padding-right:0}
+  .shell:not(.exp) .side .sl{font-size:0;height:1px;padding:0;margin:10px 8px;background:rgba(255,255,255,.22);pointer-events:none}
+  .shell:not(.exp) .side .sl::after{display:none}
+  .shell:not(.exp) .sg,.shell:not(.exp) .sg.shut{grid-template-rows:1fr}
+  .shell:not(.exp) .sg.shut>.sgi{visibility:visible}
+  .shell:not(.exp) .quota{padding:8px}
+  .shell:not(.exp) .side .usr{justify-content:center}
+}
+.qrow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}.qrow input[type=number]{width:84px;padding:6px 8px}.qrow button{padding:6px 10px;font-size:.82rem}
 </style>
 <script src="config.js"></script>
 </head>
@@ -349,7 +380,7 @@ body.nav-open{overflow:hidden}
 <div class="shell">
 <div class="sbov" id="sbov"></div>
 <nav class="side card" id="side" aria-label="Menu utama">
-  <div class="sbhead"><div class="brand">Studio Gambar</div><button type="button" class="alt sbclose" id="sbClose" aria-label="Tutup menu">&times;</button></div>
+  <div class="sbhead"><div class="brand">Studio Gambar</div><button type="button" class="alt sbtog" id="sbCol" aria-label="Buka atau tutup menu"></button><button type="button" class="alt sbclose" id="sbClose" aria-label="Tutup menu">&times;</button></div>
   <p class="sl">Alat</p>
   <button type="button" id="tUp" class="si on">Perbesar</button>
   <button type="button" id="tBg" class="si">Hapus latar</button>
@@ -1513,7 +1544,7 @@ function tgt(){ const v = $('target').value, L = Math.max(srcImg.naturalWidth, s
 $('go').onclick = async () => {
   if(!srcImg) return;
   const free = noCount; noCount = false;
-  { const lu = limitedUser(); if(!free && lu && quotaLeft(lu) <= 0){ setStatus('Kuota pemakaianmu sudah habis (' + QUOTA + ' dari ' + QUOTA + '). Hubungi Pemilik atau Staf untuk menambah akses.', 'err'); quotaUI(); return; } }
+  { const lu = limitedUser(); if(!free && lu && quotaLeft(lu) <= 0){ setStatus('Kuota pemakaianmu sudah habis (' + limOf(lu) + ' dari ' + limOf(lu) + '). Hubungi Pemilik atau Staf untuk menambah akses.', 'err'); quotaUI(); return; } }
   $('go').disabled = true; setBusy(true); setBar(0); const t0 = performance.now();
   try {
     setStatus('Menyiapkan…'); await tick();
@@ -1855,7 +1886,9 @@ function renderOwner(msg, bad){
     + '<div class="stat"><b>' + us.length + '</b><span>Total akun</span></div><div class="stat"><b>' + cnt('Pemilik') + '</b><span>Pemilik</span></div>'
     + '<div class="stat"><b>' + cnt('Staf') + '</b><span>Staf</span></div><div class="stat"><b>' + cnt('Pengguna') + '</b><span>Pengguna</span></div>'
     + '<div class="stat"><b>' + wk + '</b><span>Baru 7 hari terakhir</span></div></div>'
-    + '<p class="note" style="margin-top:10px">Data akun tersimpan di browser ini saja, tidak tersinkron ke perangkat lain.</p></div>'
+    + '<p class="note" style="margin-top:10px">Data akun tersimpan di browser ini saja, tidak tersinkron ke perangkat lain.</p>'
+    + '<div class="owf"><label>Batas bawaan Pengguna (kali)<input type="number" id="owdef" min="1" max="100000" value="' + defLim() + '"></label><button type="button" id="owdefb">Simpan batas bawaan</button></div>'
+    + '<p class="note">Batas bawaan berlaku untuk Pengguna yang batasnya belum diatur sendiri.</p></div>'
     + '<div class="card"><h2>Tambah akun</h2><form id="owAdd" class="owf" novalidate>'
     + '<label>Nama<input type="text" name="nama" required maxlength="60"></label><label>Email<input type="email" name="email" required autocomplete="off"></label>'
     + '<label>Kata sandi<input type="password" name="sandi" required minlength="6" autocomplete="new-password"></label>'
@@ -1863,7 +1896,7 @@ function renderOwner(msg, bad){
     + '<button type="submit">Tambah akun</button></form></div>'
     + '<div class="card"><h2>Daftar akun</h2><input type="search" id="owq" placeholder="Cari nama atau email" aria-label="Cari akun">'
     + '<div class="tw"><table><thead><tr><th>Akun</th><th>Peran</th><th>Pemakaian</th><th>Terdaftar</th><th>Terakhir masuk</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-    + '<p class="note" style="margin-top:10px">Pengguna biasa dibatasi 3 kali pemakaian (semua alat dihitung). Staf dan Pemilik tanpa batas dan juga bisa masuk dasbor. Minimal harus ada satu Pemilik.</p></div>'
+    + '<p class="note" style="margin-top:10px">Pengguna biasa dibatasi sesuai angka batasnya (semua alat dihitung). Atur per orang di kolom Pemakaian, atau ubah batas bawaan di Ringkasan. Staf dan Pemilik tanpa batas dan juga bisa masuk dasbor. Minimal harus ada satu Pemilik.</p></div>'
     + '<p class="note" id="owm" role="status"></p>';
   if(msg){ const m = $('owm'); m.textContent = msg; m.style.color = bad ? 'var(--err)' : 'var(--ok)'; }
 }
@@ -1882,6 +1915,19 @@ ownerEl.addEventListener('click', async e => {
   const me = owMe(); if(!me || me.peran !== 'Pemilik') return;
   const us = owRead();
   if(b.dataset.qr){ const o = useRead(); delete o[b.dataset.qr]; useWrite(o); renderOwner('Kuota pemakaian diatur ulang.'); quotaUI(); return; }
+  if(b.id === 'owdefb'){
+    const v = parseInt($('owdef').value); if(!(v >= 1)) return renderOwner('Isi batas bawaan dengan angka 1 atau lebih.', true);
+    try { localStorage.setItem(KDEF, String(Math.min(100000, v))); } catch(x){}
+    renderOwner('Batas bawaan diatur ke ' + defLim() + ' kali.'); quotaUI(); return;
+  }
+  if(b.dataset.qs || b.dataset.qa){
+    const id = b.dataset.qs || b.dataset.qa, u = us.find(x => x.id === id); if(!u) return;
+    const L = limRead(); let v;
+    if(b.dataset.qa) v = limOf(u) + 5;
+    else { const inp = ownerEl.querySelector('input[data-ql="' + id + '"]'); v = parseInt(inp && inp.value); }
+    if(!(v >= 1)) return renderOwner('Isi batas dengan angka 1 atau lebih.', true);
+    L[id] = Math.min(100000, v); limWrite(L); renderOwner('Batas ' + u.nama + ' diatur ke ' + L[id] + ' kali.'); quotaUI(); return;
+  }
   if(b.dataset.du){
     const u = us.find(x => x.id === b.dataset.du); if(!u || u.id === me.id) return;
     if(u.peran === 'Pemilik' && us.filter(x => x.peran === 'Pemilik').length < 2) return renderOwner('Harus ada minimal satu Pemilik.', true);
@@ -1915,28 +1961,35 @@ ownerEl.addEventListener('submit', async e => {
 });
 
 // ---------- Kuota: Pengguna biasa maksimal 3 kali (semua alat dihitung), Staf dan Pemilik tanpa batas ----------
-const QUOTA = 3, KUSE = 'adm_use';
+const QUOTA = 3, KUSE = 'adm_use', KLIM = 'adm_lim', KDEF = 'adm_deflim';
+const limRead = () => { try { const o = JSON.parse(localStorage.getItem(KLIM) || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e){ return {}; } };
+const limWrite = o => { try { localStorage.setItem(KLIM, JSON.stringify(o)); } catch(e){} };
+const defLim = () => { try { const n = parseInt(localStorage.getItem(KDEF)); return n >= 1 ? n : QUOTA; } catch(e){ return QUOTA; } };
+const limOf = u => { const n = limRead()[u.id]; return n >= 1 ? n : defLim(); };
 const useRead = () => { try { const o = JSON.parse(localStorage.getItem(KUSE) || '{}'); return o && typeof o === 'object' ? o : {}; } catch(e){ return {}; } };
 const useWrite = o => { try { localStorage.setItem(KUSE, JSON.stringify(o)); } catch(e){} };
 const embStu = () => { try { return !!(window.frameElement && window.frameElement.id === 'stuf'); } catch(e){ return false; } };
 const limitedUser = () => { if(embStu()) return null; const u = owMe(); return u && u.peran === 'Pengguna' ? u : null; };
-const quotaLeft = u => Math.max(0, QUOTA - (useRead()[u.id] || 0));
+const quotaLeft = u => Math.max(0, limOf(u) - (useRead()[u.id] || 0));
 function useCount(){ const u = limitedUser(); if(!u) return; const o = useRead(); o[u.id] = (o[u.id] || 0) + 1; useWrite(o); quotaUI(); }
-function qNote(){ const u = limitedUser(); return u ? ' Sisa pemakaian: ' + quotaLeft(u) + ' dari ' + QUOTA + '.' : ''; }
+function qNote(){ const u = limitedUser(); return u ? ' Sisa pemakaian: ' + quotaLeft(u) + ' dari ' + limOf(u) + '.' : ''; }
 function owUse(u){
   if(u.peran !== 'Pengguna') return '<span class="note">Tanpa batas</span>';
-  return Math.min(QUOTA, useRead()[u.id] || 0) + ' / ' + QUOTA + ' <button type="button" class="alt" data-qr="' + owEsc(u.id) + '">Reset</button>';
+  const n = useRead()[u.id] || 0, L = limOf(u), id = owEsc(u.id);
+  return '<b>' + n + ' / ' + L + '</b><div class="qrow"><input type="number" min="1" max="100000" value="' + L + '" data-ql="' + id + '" aria-label="Batas pemakaian ' + owEsc(u.nama) + '">'
+    + '<button type="button" class="alt" data-qs="' + id + '">Atur</button><button type="button" class="alt" data-qa="' + id + '">+5</button><button type="button" class="alt" data-qr="' + id + '">Reset</button></div>';
 }
 function quotaUI(){
   const q = $('quota'), m = $('mq'), me = owMe(), lu = limitedUser();
   if(!me){ q.className = 'quota hide'; m.textContent = ''; return; }
   if(!lu){ q.className = 'quota free'; q.innerHTML = '<div class="qt"><b>Akses tanpa batas</b></div><span class="note">' + owEsc(me.peran) + '</span>'; m.textContent = 'Tanpa batas'; return; }
-  const left = quotaLeft(lu);
+  const left = quotaLeft(lu), L = limOf(lu);
   q.className = 'quota' + (left ? '' : ' out');
-  q.innerHTML = '<div class="qt"><b>Sisa pemakaian</b><span>' + left + ' dari ' + QUOTA + '</span></div><div class="qd">' + Array.from({ length: QUOTA }, (_, i) => '<i' + (i < left ? ' class="on"' : '') + '></i>').join('') + '</div>' + (left ? '' : '<span class="note">Kuota habis. Hubungi Pemilik atau Staf untuk menambah akses.</span>');
-  m.textContent = 'Sisa ' + left + '/' + QUOTA;
+  const bars = L <= 10 ? Array.from({ length: L }, (_, i) => '<i' + (i < left ? ' class="on"' : '') + '></i>').join('') : '<i class="on" style="flex:0 0 ' + (left / L * 100) + '%"></i><i style="flex:1"></i>';
+  q.innerHTML = '<div class="qt"><b>Sisa pemakaian</b><span>' + left + ' dari ' + L + '</span></div><div class="qd">' + bars + '</div>' + (left ? '' : '<span class="note">Kuota habis. Hubungi Pemilik atau Staf untuk menambah akses.</span>');
+  m.textContent = 'Sisa ' + left + '/' + L;
 }
-addEventListener('storage', e => { if(e.key === KUSE) quotaUI(); });
+addEventListener('storage', e => { if(e.key === KUSE || e.key === KLIM || e.key === KDEF) quotaUI(); });
 
 // ---------- Sidebar di HP: tombol tutup, geser dari tepi kiri untuk membuka, geser ke kiri untuk menutup ----------
 $('sbClose').onclick = () => sbSet(false);
@@ -1950,6 +2003,39 @@ $('sbClose').onclick = () => sbSet(false);
     if(!open && sx < 28 && dx > 0 && !wrapEl.hidden) sbSet(true);
     else if(open && dx < 0) sbSet(false);
   }, { passive: true });
+})();
+
+// ---------- Sidebar desktop: menutup jadi rel ikon, klik tombol untuk melebar; tiap grup menu bisa dibuka/tutup ----------
+(() => {
+  const svg = d => '<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+  const ICO = {
+    tUp: '<path d="M4 14v6h6M20 10V4h-6M4 20l7-7M20 4l-7 7"/>',
+    tBg: '<path d="M12 3l9 5-9 5-9-5 9-5zM3 13l9 5 9-5"/>',
+    tSz: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5"/>',
+    mNew: '<path d="M12 5v14M5 12h14"/>',
+    mReset: '<path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/>',
+    tOw: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 0 1 0 7M21 20c0-2.6-1.7-4.8-4-5.6"/>',
+    mDash: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    usrx: '<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>'
+  };
+  Object.keys(ICO).forEach(id => { const b = $(id); if(!b) return; const t = b.textContent.replace(/^\+\s*/, '').trim(); b.title = t; b.innerHTML = svg(ICO[id]) + '<span class="lbl">' + t + '</span>'; });
+  $('sbCol').innerHTML = svg('<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>');
+
+  // grup menu: judul bisa diklik untuk membuka/menutup sub menu
+  document.querySelectorAll('#side p.sl').forEach(h => {
+    const sg = document.createElement('div'), inn = document.createElement('div'); sg.className = 'sg'; inn.className = 'sgi'; sg.appendChild(inn);
+    let n = h.nextElementSibling;
+    while(n && !n.classList.contains('sl') && !n.classList.contains('grow') && n.id !== 'ownM'){ const x = n.nextElementSibling; inn.appendChild(n); n = x; }
+    h.after(sg); h.setAttribute('role', 'button'); h.tabIndex = 0; h.setAttribute('aria-expanded', 'true');
+    const tg = () => { const shut = !sg.classList.contains('shut'); sg.classList.toggle('shut', shut); h.setAttribute('aria-expanded', String(!shut)); };
+    h.onclick = tg; h.onkeydown = e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); tg(); } };
+  });
+
+  // tutup / buka sidebar (desktop), pilihan diingat
+  const shell = document.querySelector('.shell'), K = 'stu_sbx', col = $('sbCol');
+  const set = x => { shell.classList.toggle('exp', x); col.setAttribute('aria-expanded', String(x)); col.title = x ? 'Tutup menu' : 'Buka menu'; try { localStorage.setItem(K, x ? '1' : '0'); } catch(e){} };
+  let init = false; try { init = localStorage.getItem(K) === '1'; } catch(e){}
+  set(init); col.onclick = () => set(!shell.classList.contains('exp'));
 })();
 
 // Menu Pemilik/Pengelola muncul sesuai peran akun yang sedang masuk (juga tepat setelah login, tanpa muat ulang).
