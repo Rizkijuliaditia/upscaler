@@ -248,6 +248,7 @@ details details{background:transparent}
 #net{font-size:.85rem;position:relative;padding-right:44px}
 #netx{position:absolute;right:10px;top:10px;padding:2px 10px;font-size:1.1rem;line-height:1.2}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <div id="gate" class="auth" role="dialog" aria-modal="true" aria-labelledby="gt">
@@ -507,6 +508,29 @@ details details{background:transparent}
 
 <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js"></script>
 <script>
+/* ---------- Pencatat aktivitas (siapa masuk, daftar, dan membuka halaman) ----------
+   Selalu tersimpan di peramban ini (kunci 'adm_ev'). Agar aktivitas dari SEMUA pengunjung ikut tercatat,
+   isi LOG_URL dan LOG_KEY (kunci tulis) dengan data dari Google Apps Script, di index.html DAN dasbor.html. */
+(() => {
+  const C = window.ADM_CFG || {}, LOG_URL = C.LOG_URL || '', LOG_KEY = C.LOG_KEY || '', KE = 'adm_ev', KV = 'adm_vid', CAP = 1500;
+  window.__trkUrl = LOG_URL;
+  const vid = () => { try { let v = localStorage.getItem(KV); if(!v){ v = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem(KV, v); } return v; } catch(e){ return 'v0'; } };
+  const dev = () => {
+    const u = navigator.userAgent || '';
+    const b = /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox\//.test(u) ? 'Firefox' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : 'Browser';
+    const o = /Windows/.test(u) ? 'Windows' : /Android/.test(u) ? 'Android' : /iPhone|iPad|iPod/.test(u) ? 'iOS' : /Mac OS X/.test(u) ? 'macOS' : /Linux/.test(u) ? 'Linux' : 'Lainnya';
+    return b + ' · ' + o + ' · ' + (/Mobi|Android|iPhone|iPad/.test(u) ? 'HP' : 'Komputer');
+  };
+  window.__trk = (k, o) => {
+    try {
+      o = o || {}; const u = o.u || null;
+      const ev = { x: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(), k, s: o.s || '', p: String(o.p || '').slice(0, 80), v: vid(), d: dev() };
+      if(u){ ev.i = u.id; ev.n = u.nama; ev.e = u.email; ev.r = u.peran; } else { if(o.e) ev.e = String(o.e).slice(0, 120); if(o.n) ev.n = String(o.n).slice(0, 80); }
+      try { let a = JSON.parse(localStorage.getItem(KE) || '[]'); if(!Array.isArray(a)) a = []; a.push(ev); if(a.length > CAP) a = a.slice(-CAP); localStorage.setItem(KE, JSON.stringify(a)); } catch(e){}
+      if(LOG_URL){ try { fetch(LOG_URL, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: LOG_KEY, events: [ev] }) }).catch(() => {}); } catch(e){} }
+    } catch(e){}
+  };
+})();
 /* Gerbang masuk/daftar. Akun disimpan di kunci 'adm_users' yang sama dengan dasbor, jadi datanya satu. */
 (() => {
 const ITER = 150000, KU = 'adm_users', KL = 'adm_lock', KS = 'stu_s';
@@ -543,11 +567,11 @@ if(emb){ gate.hidden = true; wrap.hidden = false; g('usrn').classList.add('hide'
 
 let mode = 'masuk', note = '', pending = null, acc = null;
 const fld = (n, l, t, x = '') => '<label>' + l + '<input class="gin" name="' + n + '" type="' + t + '" required ' + x + '></label>';
-const tabs = () => '<div class="seg" role="tablist"><button type="button" role="tab" data-m="masuk" class="' + (mode === 'masuk' ? 'on' : '') + '">Masuk</button><button type="button" role="tab" data-m="daftar" class="' + (mode === 'daftar' ? 'on' : '') + '">Daftar</button></div>';
+const tabs = () => '<div class="seg" role="tablist"><button type="button" role="tab" data-m="masuk" class="' + (mode === 'masuk' ? 'on' : '') + '">Masuk</button><button type="button" role="tab" data-m="daftar" class="' + (mode === 'daftar' ? 'on' : '') + '">Daftar</button><button type="button" role="tab" data-m="admin" class="' + (mode === 'admin' ? 'on' : '') + '">Admin</button></div>';
 const msg = () => '<p class="gerr" id="gerr" role="alert"></p>' + (note ? '<p class="gok">' + note + '</p>' : '');
 
 function view(){
-  const c = g('gc'), s = g('gs'); let h = '';
+  const c = g('gc'), s = g('gs'); let h = ''; g('gt').textContent = mode === 'admin' ? 'Masuk Admin' : 'Studio Gambar';
   if(mode === 'masuk'){
     s.textContent = 'Masuk dulu untuk memakai alat ini.';
     h = tabs() + '<form class="gform" novalidate>' + fld('email', 'Email', 'email', 'autocomplete="username"') + fld('sandi', 'Kata sandi', 'password', 'autocomplete="current-password"') +
@@ -556,6 +580,9 @@ function view(){
     s.textContent = 'Buat akun Upscaler. Hanya butuh nama, email, dan kata sandi.';
     h = tabs() + '<form class="gform" novalidate>' + fld('nama', 'Nama', 'text', 'maxlength="60" autocomplete="name"') + fld('email', 'Email', 'email', 'autocomplete="username"') +
       fld('sandi', 'Kata sandi (min. 6 karakter)', 'password', 'minlength="6" autocomplete="new-password"') + fld('ulang', 'Ulangi kata sandi', 'password', 'autocomplete="new-password"') + msg() + '<button type="submit">Buat akun Upscaler</button></form>';
+  } else if(mode === 'admin'){
+    s.textContent = 'Khusus Pemilik dan Staf. Setelah masuk, Anda langsung diarahkan ke dasbor.';
+    h = tabs() + '<form class="gform" novalidate>' + fld('email', 'Email admin', 'email', 'autocomplete="username"') + fld('sandi', 'Kata sandi', 'password', 'autocomplete="current-password"') + msg() + '<button type="submit">Masuk ke dasbor</button><button type="button" class="glnk" data-m="lupa">Lupa kata sandi?</button></form>';
   } else if(mode === 'lupa'){
     s.textContent = 'Atur ulang kata sandi dengan kode pemulihan yang kamu dapat saat mendaftar.';
     h = '<form class="gform" novalidate>' + fld('email', 'Email', 'email', 'autocomplete="username"') + fld('kode', 'Kode pemulihan', 'text', 'autocomplete="off" autocapitalize="characters"') +
@@ -576,13 +603,24 @@ function enter(u, ingat, nyata){
 }
 
 const H = {
+  async admin(f){
+    const em = f.email.trim().toLowerCase(), m = lk(em); if(m) return err(m);
+    const u = U().find(x => x.email === em);
+    if(!u || !(await cek(u, f.sandi))){ gagal(em); __trk('masuk_gagal', { e: em, n: u ? u.nama : '', s: 'admin' }); return err('Kata sandi salah atau email belum terdaftar.'); }
+    if(u.peran === 'Pengguna'){ __trk('masuk_gagal', { u, s: 'admin', p: 'bukan admin' }); return err('Akun ini bukan admin. Pakai tab Masuk untuk memakai studio.'); }
+    lolos(em); __trk('masuk', { u, s: 'admin' });
+    const a = U(), x = a.find(y => y.id === u.id); if(x){ x.terakhir = Date.now(); wr(KU, a); }
+    sset(u.id, false); try { sessionStorage.setItem('adm_s', u.id); } catch(e){}
+    location.href = 'dasbor.html';
+  },
   async masuk(f){
     const em = f.email.trim().toLowerCase(), m = lk(em); if(m) return err(m);
     const u = U().find(x => x.email === em);
-    if(!u || !(await cek(u, f.sandi))){ gagal(em); const n = (rd(KL, {})[em] || { n: 0 }).n, sisa = 5 - n; return err('Kata sandi salah atau email belum terdaftar.' + (n >= 2 && sisa > 0 ? ' Sisa percobaan: ' + sisa + '.' : '')); }
-    lolos(em); enter(u, !!f.ingat, true);
+    if(!u || !(await cek(u, f.sandi))){ gagal(em); __trk('masuk_gagal', { e: em, n: u ? u.nama : '', s: 'studio' }); const n = (rd(KL, {})[em] || { n: 0 }).n, sisa = 5 - n; return err('Kata sandi salah atau email belum terdaftar.' + (n >= 2 && sisa > 0 ? ' Sisa percobaan: ' + sisa + '.' : '')); }
+    lolos(em); __trk('masuk', { u, s: 'studio' }); enter(u, !!f.ingat, true);
   },
   async daftar(f){
+    if(window.__srv && window.__srv.daftarOff) return err('Pendaftaran akun baru sedang ditutup sementara.');
     const nama = f.nama.trim(), em = f.email.trim().toLowerCase();
     if(!nama) return err('Isi nama dulu.');
     if(!/^\S+@\S+\.\S+$/.test(em)) return err('Format email belum benar.');
@@ -593,6 +631,7 @@ const H = {
     const u = { id: uid(), nama, email: em, salt, it: ITER, hash: await hash(f.sandi, salt, ITER), peran: 'Pengguna', dibuat: Date.now(), rs, rh: await hash(normK(code), rs, ITER) };
     const a = U(); if(a.some(x => x.email === em)) return err('Email ini sudah terdaftar. Silakan masuk.');
     a.push(u); if(!wr(KU, a)) return err('Akun belum bisa disimpan: penyimpanan peramban penuh atau diblokir.');
+    __trk('daftar', { u, s: 'studio' });
     pending = { u, code }; mode = 'kode'; view();
   },
   async lupa(f){
@@ -620,7 +659,7 @@ gate.addEventListener('click', e => {
   if(t.dataset.m){ mode = t.dataset.m; view(); }
   else if(t.id === 'gdone'){ const u = pending.u; pending = null; enter(u, false, true); }
 });
-g('usrx').onclick = () => { sset(''); location.reload(); };
+g('usrx').onclick = () => { __trk('keluar', { u: acc, s: 'studio' }); sset(''); location.reload(); };
 // Satu data: kalau akun dihapus admin di dasbor atau keluar di tab lain, gerbang muncul lagi.
 addEventListener('storage', e => {
   if(!acc) return;
@@ -648,7 +687,7 @@ function lampSet(on, silent){
 })();
 
 const sid = sget(), cur = sid && U().find(x => x.id === sid);
-if(cur) enter(cur, !!(function(){ try { return localStorage.getItem(KS); } catch(e){ return ''; } })(), false); else view();
+if(cur){ __trk('buka', { u: cur, s: 'studio' }); enter(cur, !!(function(){ try { return localStorage.getItem(KS); } catch(e){ return ''; } })(), false); } else { __trk('kunjungan', { s: 'studio' }); view(); }
 })();
 </script>
 <script>
@@ -697,6 +736,7 @@ function refresh(){
 // Pindah menu: hasil tiap alat disimpan, jadi tidak hilang saat pindah tab.
 function setTool(t){
   if(t === tool) return;
+  if(!window.frameElement) __trk('lihat', { u: owMe(), s: 'studio', p: TT[t] });
   st[tool] = { oc: outCanvas, a: $('after').getAttribute('src'), d: $('dim').textContent, b: szBlob, x: szExt };
   tool = t; const r = st[t] || {};
   if(t === 'bg'){ $('dim').textContent = r.d || ''; }
@@ -1454,6 +1494,7 @@ $('go').onclick = async () => {
       await runBg();
       $('dim').textContent = (bg.solid ? 'Latar polos terdeteksi, jadi dipisahkan dengan presisi warna (tanpa AI). Untuk foto atau rambut, ganti Metode pemisahan ke AI saja. ' : '') + 'Masih ada yang kurang rapi? Pakai kuas hapus untuk membuang sisa latar, atau kuas pulihkan untuk mengembalikan bagian objek yang ikut terhapus.';
     }
+    if(!window.frameElement) __trk('proses', { u: owMe(), s: 'studio', p: TT[tool] });
     setBar(1); setStatus('Selesai dalam ' + ((performance.now()-t0)/1000).toFixed(1) + ' detik.', 'ok'); refresh();
   } catch(e){
     console.error(e);
@@ -1593,6 +1634,7 @@ async function makeFile(){
 }
 async function download(){
   try {
+    if(!window.frameElement) __trk('unduh', { u: owMe(), s: 'studio', p: TT[tool] });
     const [blob, ext] = await makeFile(), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = fname(ext);
     document.body.appendChild(a); a.click(); a.remove();
@@ -1817,6 +1859,7 @@ ownerEl.addEventListener('submit', async e => {
   try {
     const salt = owId(); us.push({ id: owId(), nama, email: em, salt, it: 150000, hash: await owHash(f.sandi, salt), peran: f.peran, dibuat: Date.now() });
     if(!owSave(us)) return renderOwner('Gagal menyimpan, penyimpanan browser penuh atau diblokir.', true);
+    __trk('daftar', { u: us[us.length - 1], s: 'studio', p: 'ditambahkan pemilik' });
     renderOwner('Akun ' + nama + ' ditambahkan sebagai ' + f.peran + '.');
   } catch(er){ renderOwner(er && er.message === 'nocrypto' ? 'Browser ini tidak mendukung enkripsi sandi. Buka lewat HTTPS.' : 'Terjadi galat, coba lagi.', true); }
 });
@@ -1836,6 +1879,61 @@ $('mDash').onclick = () => { location.href = DASBOR_URL; };
 new MutationObserver(initOwner).observe(wrapEl, { attributes: true, attributeFilter: ['hidden'] });
 addEventListener('storage', e => { if(e.key === 'adm_users'){ initOwner(); if(tool === 'ow') renderOwner(); } });
 initOwner();
+</script>
+<script>
+/* Mode maintenance: status diatur admin di dasbor (menu Server). Pemilik dan Staf tetap bisa masuk. */
+(() => {
+const C = window.ADM_CFG || {}, SU = C.LOG_URL || '', KS = 'adm_srv', KC = 'adm_srv_c';
+const rd = k => { try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } };
+const emb = () => { try { return !!(window.frameElement && window.frameElement.id === 'stuf'); } catch(e){ return false; } };
+const sid = () => { try { return sessionStorage.getItem('stu_s') || localStorage.getItem('stu_s') || ''; } catch(e){ return ''; } };
+const admin = () => { const u = (rd('adm_users') || []).find(x => x.id === sid()); return !!u && u.peran !== 'Pengguna'; };
+const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let S = (SU ? rd(KC) : rd(KS)) || { mode: 'online' }, bypass = false, ov = null, bn = null, tmr = 0, dis = null;
+try { bypass = sessionStorage.getItem('srv_bp') === '1'; } catch(e){}
+const eff = () => (S.auto && S.sampai && Date.now() > S.sampai) ? { mode: 'online', daftarOff: S.daftarOff } : S;
+Object.defineProperty(window, '__srv', { get: eff });
+const sty = document.createElement('style');
+sty.textContent = '#srvov{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;text-align:center;overflow:auto;background:radial-gradient(900px 600px at 50% 15%,#14306b,#060b28 70%);color:#eef2ff;font-family:"Instrument Sans",system-ui,sans-serif}#srvov .b{max-width:440px}#srvov svg{width:64px;height:64px;stroke:#21d4fd;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 14px rgba(33,212,253,.7));animation:srvspin 9s linear infinite}@keyframes srvspin{to{transform:rotate(360deg)}}#srvov h2{font:800 clamp(1.7rem,6vw,2.3rem)/1.1 "Bricolage Grotesque",system-ui,sans-serif;margin:16px 0 10px}#srvov p{margin:0 0 10px;color:#c5d0f5}#srvov .eta{color:#21d4fd;font-weight:600}#srvov button{margin-top:14px}#srvbn{position:fixed;top:0;left:0;right:0;z-index:250;display:flex;gap:12px;align-items:center;justify-content:center;padding:9px 14px;font:600 .9rem "Instrument Sans",system-ui,sans-serif;color:#2b1706;background:#fbbf24}#srvbn button{all:unset;cursor:pointer;font-size:1.2rem;line-height:1;padding:0 6px}@media(prefers-reduced-motion:reduce){#srvov svg{animation:none}}';
+document.head.appendChild(sty);
+function eta(s){
+  const e = document.getElementById('srveta'); if(!e) return;
+  if(!s.sampai || s.sampai < Date.now()){ e.textContent = ''; return; }
+  const m = Math.max(1, Math.round((s.sampai - Date.now()) / 60000)), h = Math.floor(m / 60);
+  e.textContent = 'Perkiraan selesai ' + new Date(s.sampai).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + ' (sekitar ' + (h ? h + ' jam ' : '') + (m % 60) + ' menit lagi)';
+}
+function showOv(on, s){
+  if(!on){ if(ov){ ov.remove(); ov = null; clearInterval(tmr); document.body.style.overflow = ''; } return; }
+  if(!ov){ ov = document.createElement('div'); ov.id = 'srvov'; ov.setAttribute('role', 'alertdialog'); ov.setAttribute('aria-modal', 'true'); document.body.appendChild(ov); document.body.style.overflow = 'hidden'; tmr = setInterval(() => eta(eff()), 20000); }
+  ov.innerHTML = '<div class="b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><h2>Sedang dalam perawatan</h2><p>' + esc(s.pesan || 'Kami sedang melakukan perawatan. Silakan kembali beberapa saat lagi.') + '</p><p class="eta" id="srveta"></p><button type="button" id="srvadm">' + (sid() ? 'Keluar dan masuk sebagai admin' : 'Masuk sebagai admin') + '</button></div>';
+  eta(s);
+  document.getElementById('srvadm').onclick = () => {
+    try { sessionStorage.setItem('srv_bp', '1'); } catch(e){}
+    if(sid()){ try { sessionStorage.removeItem('stu_s'); localStorage.removeItem('stu_s'); } catch(e){} location.reload(); }
+    else { bypass = true; apply(); }
+  };
+}
+function showBn(on, s){
+  if(!on){ if(bn){ bn.remove(); bn = null; } return; }
+  if(!bn){ bn = document.createElement('div'); bn.id = 'srvbn'; bn.setAttribute('role', 'status'); document.body.prepend(bn); }
+  bn.innerHTML = '<span>' + esc(s.pesan) + '</span><button type="button" aria-label="Tutup pengumuman">×</button>';
+  bn.querySelector('button').onclick = () => { dis = s.t || 1; bn.remove(); bn = null; };
+}
+function apply(){
+  const s = eff(), w = document.querySelector('.wrap'); if(w && !w.hidden) bypass = false;
+  showOv(s.mode === 'maintenance' && !emb() && !admin() && !bypass, s);
+  showBn(s.mode === 'info' && !!s.pesan && !emb() && dis !== (s.t || 1), s);
+}
+async function pull(){
+  if(SU){ try { const j = await (await fetch(SU + '?status=1&_=' + Date.now())).json(); if(j && j.ok){ S = j.status || { mode: 'online' }; try { localStorage.setItem(KC, JSON.stringify(S)); } catch(e){} } } catch(e){} }
+  else S = rd(KS) || { mode: 'online' };
+  apply();
+}
+addEventListener('storage', e => { if([KS, 'adm_users', 'stu_s'].includes(e.key)){ if(!SU) S = rd(KS) || { mode: 'online' }; apply(); } });
+const wr = document.querySelector('.wrap'); if(wr) new MutationObserver(apply).observe(wr, { attributes: true, attributeFilter: ['hidden'] });
+setInterval(pull, 20000); setInterval(apply, 30000);
+apply(); pull();
+})();
 </script>
 </body>
 </html>
