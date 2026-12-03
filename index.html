@@ -20,6 +20,7 @@ h1{font:800 clamp(2.2rem,6vw,3.6rem)/1 "Bricolage Grotesque","Segoe UI",sans-ser
 .seg{display:inline-flex;padding:5px;gap:4px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}
 .seg button{border:0;background:transparent;color:var(--mute);padding:10px 22px;border-radius:999px;font:600 1rem "Instrument Sans",sans-serif;cursor:pointer}
 .seg button.on{background:var(--acc);color:var(--accf)}
+.top .seg button{padding:10px 16px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:20px;align-items:start}
 @media(max-width:880px){.layout{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
@@ -155,6 +156,50 @@ details summary{color:var(--mute)}
 .usr button{padding:7px 14px;font-size:.9rem}
 @keyframes gshake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .gcard.shake{animation:gshake .3s}
+
+/* ---------- Sidebar dan menu Pemilik ---------- */
+.wrap{max-width:1360px}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;align-items:start}
+.mainc{min-width:0}
+.mainc.ow #net{display:none!important}
+.top h1{font-size:clamp(1.8rem,4vw,2.8rem)}
+.mbar{display:none}
+.shell>.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:26px;max-height:calc(100vh - 32px);overflow:auto}
+.side .brand{font:800 1.25rem "Bricolage Grotesque","Segoe UI",sans-serif;padding:2px 10px 8px;letter-spacing:-.02em}
+.side .sl{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:12px 10px 2px}
+.side .grow{flex:1;min-height:12px}
+.side .si{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:var(--ink);box-shadow:none;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:600}
+.side .si:hover:not(:disabled){background:rgba(255,255,255,.1);transform:none;filter:none}
+.side .si.on{background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));border-color:rgba(255,255,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 18px rgba(2,4,24,.3);color:#fff}
+.side .usr{margin:10px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.side .usr #usrn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;color:var(--ink);font-weight:600}
+.side .usr button{padding:7px 12px;font-size:.88rem;flex:none}
+.sbov{display:none}
+@media(max-width:880px){
+  .shell{grid-template-columns:1fr}
+  .mbar{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .mbar b{font:700 1.05rem "Bricolage Grotesque",sans-serif}
+  .shell>.side{position:fixed;left:12px;top:12px;bottom:12px;width:min(300px,84vw);max-height:none;z-index:60;transform:translateX(-115%);transition:transform .28s ease;overflow:auto}
+  .shell>.side.open{transform:none}
+  .sbov{position:fixed;inset:0;background:rgba(2,4,24,.55);z-index:55}
+  .sbov.open{display:block}
+}
+.ov{display:flex;flex-direction:column;gap:16px}
+.ov h2{margin:0 0 4px;font:700 1.2rem "Bricolage Grotesque","Segoe UI",sans-serif}
+.ov .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.ov .stat{padding:12px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07)}
+.ov .stat b{display:block;font:800 1.7rem/1.1 "Bricolage Grotesque",sans-serif}
+.ov .stat span{font-size:.85rem;color:var(--mute)}
+.ov .owf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end;margin-top:10px}
+.ov input[type=text],.ov input[type=email],.ov input[type=password],.ov input[type=search]{font:inherit;padding:9px 11px;border:1px solid rgba(255,255,255,.2);border-radius:14px;background:rgba(6,9,34,.38);color:var(--ink);width:100%;box-sizing:border-box}
+.ov .tw{overflow-x:auto;margin-top:10px}
+.ov table{width:100%;border-collapse:collapse;font-size:.92rem}
+.ov th{text-align:left;color:var(--mute);font-weight:600;padding:8px;white-space:nowrap}
+.ov td{padding:8px;border-top:1px solid rgba(255,255,255,.14);vertical-align:middle}
+.ov td select{padding:6px 10px;border-radius:10px}
+.ov td button{padding:6px 12px;font-size:.85rem}
+.ov .dng{border-color:rgba(255,122,138,.7)!important;color:#ffb3bd!important}
+.ov tr[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -207,20 +252,36 @@ details summary{color:var(--mute)}
 <div class="gcard" id="gcard" inert aria-hidden="true"><h2 id="gt">Studio Gambar</h2><p class="sub" id="gs">Memuat…</p><div id="gc"></div></div></div>
 <div id="zv" class="hide"><button id="zx">Tutup</button><p class="note" id="zn"></p><div id="zs"><img id="zi" alt="Detail"></div></div>
 <div class="wrap" hidden>
-<div class="usr" id="usr"><div class="mn"><button type="button" id="mNew">+ Gambar baru</button><button type="button" class="alt" id="mReset">Mulai ulang</button><button type="button" class="alt hide" id="mDash">Buka dasbor</button></div><span class="sp"></span><span id="usrn"></span><button type="button" class="alt" id="usrx">Keluar</button></div>
+<div class="mbar"><button type="button" class="alt" id="sbTog" aria-label="Buka menu" aria-expanded="false" aria-controls="side">&#9776; Menu</button><b id="mbt">Perbesar</b></div>
+<div class="shell">
+<div class="sbov" id="sbov"></div>
+<nav class="side card" id="side" aria-label="Menu utama">
+  <div class="brand">Studio Gambar</div>
+  <p class="sl">Alat</p>
+  <button type="button" id="tUp" class="si on">Perbesar</button>
+  <button type="button" id="tBg" class="si">Hapus latar</button>
+  <button type="button" id="tSz" class="si">Ukuran file</button>
+  <p class="sl">Gambar</p>
+  <button type="button" id="mNew" class="si">+ Gambar baru</button>
+  <button type="button" id="mReset" class="si">Mulai ulang</button>
+  <div id="ownM" class="hide">
+    <p class="sl" id="ownL">Pemilik</p>
+    <button type="button" id="tOw" class="si hide">Pengguna</button>
+    <button type="button" id="mDash" class="si hide">Buka dasbor</button>
+  </div>
+  <span class="grow"></span>
+  <div class="usr" id="usr"><span id="usrn"></span><button type="button" class="alt" id="usrx">Keluar</button></div>
+</nav>
+<main class="mainc">
 <header class="top">
   <div>
-    <h1>Studio Gambar</h1>
-    <p class="sub">Perbesar sampai 8K dan potong objek dari latarnya. Semua diproses di perangkatmu, tanpa unggah ke server.</p>
-  </div>
-  <div class="seg" role="tablist" aria-label="Pilih alat">
-    <button id="tUp" class="on" role="tab">Perbesar</button>
-    <button id="tBg" role="tab">Hapus latar</button>
+    <h1 id="ttl">Perbesar</h1>
+    <p class="sub" id="subt">Perbesar gambar sampai 8K. Semua diproses di perangkatmu, tanpa unggah ke server.</p>
   </div>
 </header>
 
 <p id="net" class="hide card note" style="border-color:var(--err);margin-bottom:16px;color:var(--ink)"><b>Internet keluar diblokir di tempat halaman ini berjalan</b> (biasanya pratinjau claude.ai). Mode AI dan Hapus latar tidak akan bisa mengunduh model di sini. Mesin Jernih tetap jalan. Untuk semua fitur, unduh file ini lalu buka di Chrome.</p>
-<div class="layout">
+<div class="layout" id="layoutMain">
   <section class="card">
     <div id="drop" tabindex="0" role="button" aria-label="Pilih gambar">
       <strong>Taruh gambar di sini</strong>
@@ -329,6 +390,25 @@ details summary{color:var(--mute)}
       </label>
     </div>
 
+    <div id="pSz" class="grp hide">
+      <label><b>Yang ingin dilakukan</b>
+        <select id="szm"><option value="down" selected>Turunkan ukuran file (kompres)</option><option value="up">Naikkan ukuran file</option></select>
+      </label>
+      <label><b>Ukuran target</b>
+        <div class="two"><input id="szv" type="number" min="0.1" step="any" value="200" inputmode="decimal" aria-label="Angka ukuran target">
+        <select id="szu" aria-label="Satuan"><option value="kb" selected>KB</option><option value="mb">MB</option></select></div>
+      </label>
+      <label><b>Contoh cepat</b>
+        <select id="szq"><option value="">Pilih ukuran umum</option><option value="10|kb">10 KB</option><option value="50|kb">50 KB</option><option value="100|kb">100 KB</option><option value="200|kb">200 KB</option><option value="500|kb">500 KB</option><option value="1|mb">1 MB</option><option value="2|mb">2 MB</option><option value="5|mb">5 MB</option></select>
+      </label>
+      <label><b>Format hasil</b>
+        <select id="szf"><option value="jpg" selected>JPG (paling cocok untuk foto)</option><option value="webp">WebP (biasanya lebih kecil dari JPG)</option><option value="png">PNG (tanpa pengaturan kualitas, hanya lewat dimensi)</option></select>
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="szd" checked><span><b style="display:inline">Boleh mengubah dimensi piksel jika perlu</b> (diperkecil saat menurunkan, diperbesar saat menaikkan)</span></label>
+      <label id="szpL" class="hide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="szp" checked><span><b style="display:inline">Isi data kosong sampai pas dengan target</b> (gambar tidak berubah, hanya file yang membesar; berguna untuk syarat unggah minimal sekian KB)</span></label>
+      <p class="note" id="szn">Menurunkan: kualitas dicari otomatis agar file sedekat mungkin di bawah target. Latar transparan jadi putih di JPG.</p>
+    </div>
+
     <button id="go" disabled>Perbesar gambar</button>
     <div id="bar"><i></i></div>
     <p id="status" role="status"></p>
@@ -349,6 +429,9 @@ details summary{color:var(--mute)}
       <button id="dlprod" class="alt hide">Jadikan foto produk</button>
     </div>
   </aside>
+</div>
+<section id="ownerView" class="ov hide" aria-live="polite"></section>
+</main>
 </div>
 </div>
 
@@ -507,31 +590,60 @@ let session = null, sessionKey = '', curView = 'cmp';
 const setStatus = (t, c='') => { $('status').textContent = t; $('status').className = c; };
 const setBar = p => { $('bar').firstElementChild.style.width = Math.round(p*100) + '%'; };
 const tick = () => new Promise(r => setTimeout(r));
+const fmtSize = b => b >= 1048576 ? (b/1048576).toFixed(2).replace('.', ',') + ' MB' : b >= 1024 ? (b/1024).toFixed(1).replace('.', ',') + ' KB' : b + ' B';
+let szBlob = null, szExt = 'jpg', st = {};
 
 // ---------- Tampilan ----------
+const TT = { up: 'Perbesar', bg: 'Hapus latar', sz: 'Ukuran file', ow: 'Pemilik' };
+const SUBS = {
+  up: 'Perbesar gambar sampai 8K dengan hasil yang tetap jernih. Semua diproses di perangkatmu, tanpa unggah ke server.',
+  bg: 'Potong objek dari latarnya. Semua diproses di perangkatmu, tanpa unggah ke server.',
+  sz: 'Turunkan atau naikkan ukuran file foto sampai angka target, misalnya dari 1 MB jadi 100 KB.',
+  ow: 'Kelola akun yang terdaftar di Studio Gambar: tambah, ubah peran, reset sandi, atau hapus.'
+};
 function refresh(){
-  const up = tool === 'up', hasUp = !!outCanvas, hasBg = !!(bg && bg.ready), comp = up && hasUp;
+  const ow = tool === 'ow';
+  document.querySelector('.mainc').classList.toggle('ow', ow); $('layoutMain').classList.toggle('hide', ow); $('ownerView').classList.toggle('hide', !ow); $('tOw').classList.toggle('on', ow);
+  $('ttl').textContent = TT[tool] || ''; $('mbt').textContent = TT[tool] || ''; $('subt').textContent = SUBS[tool] || '';
+  if(ow){ ['tUp', 'tBg', 'tSz'].forEach(i => $(i).classList.remove('on')); return; }
+  const up = tool === 'up', sz = tool === 'sz', bgT = tool === 'bg', hasUp = !!outCanvas, hasBg = !!(bg && bg.ready), comp = (up || sz) && hasUp;
   $('drop').classList.toggle('hide', !!srcImg);
-  $('cmp').classList.toggle('hide', !srcImg || (!up && hasBg));
-  $('bgw').classList.toggle('hide', !(srcImg && !up && hasBg));
+  $('cmp').classList.toggle('hide', !srcImg || (bgT && hasBg));
+  $('bgw').classList.toggle('hide', !(srcImg && bgT && hasBg));
   $('views').classList.toggle('hide', !comp);
-  $('pUp').classList.toggle('hide', !up); $('pBg').classList.toggle('hide', up);
-  $('tUp').classList.toggle('on', up); $('tBg').classList.toggle('on', !up);
-  $('dlbox').classList.toggle('hide', !(up ? hasUp : hasBg));
-  $('go').textContent = up ? 'Perbesar gambar' : 'Hapus latar belakang';
+  $('pUp').classList.toggle('hide', !up); $('pBg').classList.toggle('hide', !bgT); $('pSz').classList.toggle('hide', !sz);
+  $('tUp').classList.toggle('on', up); $('tBg').classList.toggle('on', bgT); $('tSz').classList.toggle('on', sz);
+  $('dlbox').classList.toggle('hide', !(bgT ? hasBg : sz ? !!szBlob : hasUp));
+  $('fmt').parentElement.classList.toggle('hide', sz); $('qL').classList.toggle('hide', sz || $('fmt').value === 'png');
+  $('go').textContent = up ? 'Perbesar gambar' : sz ? 'Ubah ukuran file' : 'Hapus latar belakang';
   if(srcImg){
     $('cmp').style.aspectRatio = comp ? outCanvas.width + ' / ' + outCanvas.height : srcImg.naturalWidth + ' / ' + srcImg.naturalHeight;
     setView(comp ? curView : 'bef');
     document.querySelectorAll('.lb').forEach(l => { if(!comp) l.classList.add('hide'); });
   }
 }
-$('tUp').onclick = () => { tool = 'up'; refresh(); };
-$('tBg').onclick = () => { tool = 'bg'; refresh(); };
+// Pindah menu: hasil tiap alat disimpan, jadi tidak hilang saat pindah tab.
+function setTool(t){
+  if(t === tool) return;
+  st[tool] = { oc: outCanvas, a: $('after').getAttribute('src'), d: $('dim').textContent, b: szBlob, x: szExt };
+  tool = t; const r = st[t] || {};
+  if(t === 'bg'){ $('dim').textContent = r.d || ''; }
+  else if(t === 'ow'){ renderOwner(); }
+  else {
+    outCanvas = r.oc || null; szBlob = t === 'sz' ? (r.b || null) : szBlob; szExt = r.x || szExt;
+    if(r.a) $('after').src = r.a; else $('after').removeAttribute('src');
+    $('dim').textContent = r.d || '';
+  }
+  refresh();
+}
+$('tUp').onclick = () => setTool('up');
+$('tBg').onclick = () => setTool('bg');
+$('tSz').onclick = () => setTool('sz');
 
 function setSlider(v){ $('after').style.clipPath = 'inset(0 0 0 ' + v + '%)'; $('line').style.left = v + '%'; }
 $('slider').oninput = e => setSlider(e.target.value);
 function setView(v){
-  const c = v === 'cmp'; if(outCanvas && tool === 'up') curView = v;
+  const c = v === 'cmp'; if(outCanvas && (tool === 'up' || tool === 'sz')) curView = v;
   [['vcmp','cmp'],['vbef','bef'],['vaft','aft']].forEach(([id,k]) => $(id).classList.toggle('on', k === v));
   $('line').classList.toggle('hide', !c); $('slider').classList.toggle('hide', !c);
   document.querySelector('.lb.l').classList.toggle('hide', v === 'aft');
@@ -561,10 +673,10 @@ function loadFile(f){
   rd.onload = () => {
     const img = new Image();
     img.onload = () => {
-      srcImg = img; srcFile = f; outCanvas = null; bg = null; $('after').removeAttribute('src');
+      srcImg = img; srcFile = f; outCanvas = null; bg = null; st = {}; szBlob = null; $('after').removeAttribute('src');
       $('before').src = rd.result; $('dim').textContent = '';
-      $('info').textContent = f.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px';
-      $('go').disabled = false; setStatus(''); setBar(0); refresh();
+      $('info').textContent = f.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px · ' + fmtSize(f.size);
+      $('go').disabled = false; setStatus(''); setBar(0); if(tool === 'ow') tool = 'up'; refresh();
     };
     img.onerror = bad;
     img.src = rd.result;
@@ -578,7 +690,7 @@ $('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; lo
 // ---------- Menu: gambar baru tanpa muat ulang dan tanpa login ulang ----------
 function resetAll(){
   if(busy) return;
-  srcImg = null; srcFile = null; outCanvas = null; bg = null; curView = 'cmp';
+  srcImg = null; srcFile = null; outCanvas = null; bg = null; st = {}; szBlob = null; curView = 'cmp';
   if(upURL){ try { URL.revokeObjectURL(upURL); } catch(e){} upURL = ''; }
   $('before').removeAttribute('src'); $('after').removeAttribute('src'); $('file').value = '';
   $('zv').classList.add('hide'); $('slider').value = 50; setSlider(50);
@@ -1262,6 +1374,8 @@ $('go').onclick = async () => {
       $('after').src = outCanvas.toDataURL('image/jpeg', .92);
       $('slider').value = 50; curView = 'cmp';
       $('dim').textContent = 'Sebelum ' + srcImg.naturalWidth + ' × ' + srcImg.naturalHeight + ' px, sesudah ' + outCanvas.width + ' × ' + outCanvas.height + ' px. Geser garis untuk membandingkan dan zoom untuk melihat detail.' + note;
+    } else if(tool === 'sz'){
+      await runSz();
     } else {
       await runBg();
       $('dim').textContent = (bg.solid ? 'Latar polos terdeteksi, jadi dipisahkan dengan presisi warna (tanpa AI). Untuk foto atau rambut, ganti Metode pemisahan ke AI saja. ' : '') + 'Masih ada yang kurang rapi? Pakai kuas hapus untuk membuang sisa latar, atau kuas pulihkan untuk mengembalikan bagian objek yang ikut terhapus.';
@@ -1274,6 +1388,112 @@ $('go').onclick = async () => {
   $('go').disabled = false; setBusy(false);
 };
 
+
+// ---------- Ubah ukuran file (turunkan / naikkan sampai angka target) ----------
+$('szq').onchange = () => { const v = $('szq').value; if(!v) return; const [n, u] = v.split('|'); $('szv').value = n; $('szu').value = u; $('szq').value = ''; };
+$('szm').onchange = () => {
+  const up = $('szm').value === 'up';
+  $('szpL').classList.toggle('hide', !up);
+  $('szn').textContent = up
+    ? 'Menaikkan: kualitas dinaikkan ke maksimum, dimensi bisa diperbesar, lalu file diisi data kosong sampai pas. Ini hanya menambah ukuran file, bukan detail gambar.'
+    : 'Menurunkan: kualitas dicari otomatis agar file sedekat mungkin di bawah target. Latar transparan jadi putih di JPG.';
+};
+const encC = (c, type, q) => new Promise(res => c.toBlob(res, type, q));
+const scaledC = (src, w, h, flat) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  if(flat){ x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); }
+  x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h); return c;
+};
+// kualitas tertinggi yang masih muat di target; over = true kalau kualitas terendah pun masih terlalu besar
+async function fitQuality(c, type, target){
+  const hiB = await encC(c, type, .98); if(!hiB) throw new Error('Gagal membuat file.');
+  if(hiB.type !== type) throw new Error('Browser ini tidak bisa menyimpan format tersebut. Pilih JPG.');
+  if(hiB.size <= target) return { blob: hiB, q: .98, over: false };
+  const loB = await encC(c, type, .02);
+  if(loB.size > target) return { blob: loB, q: .02, over: true };
+  let lo = .02, hi = .98, best = { blob: loB, q: .02, over: false };
+  for(let i = 0; i < 8; i++){ const m = (lo + hi) / 2, b = await encC(c, type, m); if(b.size <= target){ best = { blob: b, q: m, over: false }; lo = m; } else hi = m; }
+  return best;
+}
+async function runSz(){
+  const mode = $('szm').value, fk = $('szf').value, [type] = FMT[fk], flat = type === 'image/jpeg', png = type === 'image/png';
+  const v = parseFloat(String($('szv').value).replace(',', '.'));
+  if(!(v > 0)) throw new Error('Isi ukuran target dengan angka lebih dari 0.');
+  const target = Math.round(v * ($('szu').value === 'mb' ? 1048576 : 1024));
+  if(target > 100 * 1048576) throw new Error('Target terlalu besar. Maksimal 100 MB.');
+  const allowDim = $('szd').checked, src = toCanvas(srcImg), w0 = src.width, h0 = src.height, orig = srcFile ? srcFile.size : 0;
+  const dimsAt = s => [Math.max(1, Math.round(w0 * s)), Math.max(1, Math.round(h0 * s))];
+  let blob = null, q = null, s = 1, note = '', padded = false;
+  setStatus('Mengatur ukuran file…'); await tick();
+  if(mode === 'down'){
+    if(png){
+      let b = await encC(scaledC(src, w0, h0, false), type);
+      if(b.size > target){
+        if(!allowDim) throw new Error('PNG tidak punya pengaturan kualitas. Centang "Boleh mengubah dimensi piksel" atau pilih JPG atau WebP.');
+        let lo = .005, hi = 1, best = null;
+        for(let i = 0; i < 10; i++){ const m = (lo + hi) / 2, [w, h] = dimsAt(m), bb = await encC(scaledC(src, w, h, false), type); if(bb.size <= target){ best = { b: bb, s: m }; lo = m; } else hi = m; setBar((i + 1) / 10); await tick(); }
+        if(!best) throw new Error('Target terlalu kecil untuk PNG. Pilih JPG atau WebP, atau naikkan target.');
+        b = best.b; s = best.s;
+      }
+      blob = b;
+    } else {
+      let res = null, tries = 0;
+      if(allowDim){   // tebakan awal skala dari satu kali coba, supaya tidak berulang-ulang
+        const pr = await encC(scaledC(src, w0, h0, flat), type, .5);
+        if(pr && pr.type === type && pr.size > target) s = Math.max(.01, Math.min(1, Math.sqrt(target / pr.size) * 1.15));
+      }
+      for(;;){
+        const [w, h] = dimsAt(s); res = await fitQuality(scaledC(src, w, h, flat), type, target); tries++;
+        setBar(Math.min(.95, tries / 12)); await tick();
+        const tooLow = allowDim && !res.over && res.q < .4 && w > 16 && h > 16;
+        if(!(res.over || tooLow) || tries >= 14) break;
+        if(!allowDim) break;
+        if(w <= 2 || h <= 2) break;
+        s *= res.over ? Math.min(.85, Math.sqrt(target / res.blob.size) * .9) : .85;
+      }
+      if(res.over){
+        if(!allowDim) throw new Error('Tidak bisa sampai ' + fmtSize(target) + ' tanpa memperkecil dimensi piksel. Ukuran terkecil di dimensi asli: ' + fmtSize(res.blob.size) + '. Centang "Boleh mengubah dimensi piksel" atau naikkan target.');
+        throw new Error('Target ' + fmtSize(target) + ' terlalu kecil untuk gambar ini. Ukuran terkecil yang dicapai: ' + fmtSize(res.blob.size) + '. Naikkan target sedikit.');
+      }
+      blob = res.blob; q = res.q;
+    }
+    if(orig && target >= orig && s === 1) note = ' Target tidak lebih kecil dari file asli, jadi gambar hanya disimpan ulang. Untuk memperbesar ukuran, pilih Naikkan ukuran file.';
+  } else {
+    // Naikkan: kualitas maksimum, dimensi bisa diperbesar, lalu padding
+    let c = scaledC(src, w0, h0, flat);
+    let b = png ? await encC(c, type) : (await fitQuality(c, type, Infinity)).blob; if(!b) throw new Error('Gagal membuat file.');
+    if(b.type !== type) throw new Error('Browser ini tidak bisa menyimpan format tersebut. Pilih JPG.');
+    q = png ? null : .98; setBar(.3); await tick();
+    if(b.size < target && allowDim){
+      const maxS = Math.min(4, 8192 / Math.max(w0, h0));
+      if(maxS > 1){
+        for(let i = 0; i < 3 && b.size < target * .97; i++){
+          s = Math.min(maxS, s * Math.sqrt(target / b.size) * (i ? 1 : .98));
+          const [w, h] = dimsAt(s); c = scaledC(src, w, h, flat); b = png ? await encC(c, type) : (await fitQuality(c, type, Infinity)).blob;
+          if(b.size > target){ if(png) s *= Math.sqrt(target / b.size) * .97; else { const r = await fitQuality(c, type, target); b = r.blob; q = r.q; break; } }
+          setBar(.3 + .2 * (i + 1)); await tick();
+        }
+        if(png && b.size > target){ const [w, h] = dimsAt(s); b = await encC(scaledC(src, w, h, flat), type); }
+        if(s > 1) note += ' Dimensi diperbesar ' + s.toFixed(2).replace('.', ',') + '× (ini tidak menambah detail).';
+      }
+    } else if(b.size > target){
+      if(!png){ const r = await fitQuality(c, type, target); b = r.blob; q = r.q; }
+    }
+    blob = b;
+    if(blob.size < target && $('szp').checked){
+      if(type === 'image/jpeg' || png){ blob = new Blob([blob, new Uint8Array(target - blob.size)], { type }); padded = true; }
+      else note += ' WebP tidak bisa diisi data kosong, pilih JPG atau PNG agar pas dengan target.';
+    }
+    if(blob.size < target && !padded) note += ' Ukuran akhir ' + fmtSize(blob.size) + ', masih di bawah target ' + fmtSize(target) + '.';
+  }
+  szBlob = blob; szExt = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+  const url = await new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = rej; fr.readAsDataURL(blob); });
+  const im = new Image(); await new Promise((res, rej) => { im.onload = res; im.onerror = rej; im.src = url; });
+  outCanvas = toCanvas(im); $('after').src = url; $('slider').value = 50; curView = 'cmp';
+  $('dim').textContent = 'Sebelum ' + (orig ? fmtSize(orig) + ', ' : '') + w0 + ' × ' + h0 + ' px. Sesudah ' + fmtSize(blob.size) + ', ' + outCanvas.width + ' × ' + outCanvas.height + ' px'
+    + (q ? ', kualitas ' + Math.round(q * 100) : '') + (padded ? ', diisi data kosong' : '') + '.' + note;
+}
+
 // ---------- Unduh ----------
 function finalCanvas(jpg){
   if(tool === 'up') return outCanvas;
@@ -1284,9 +1504,10 @@ function finalCanvas(jpg){
 }
 const FMT = { png: ['image/png', 'png'], jpg: ['image/jpeg', 'jpg'], webp: ['image/webp', 'webp'] };
 const getBlob = (type, jpg) => new Promise(res => finalCanvas(jpg).toBlob(res, type, +$('qual').value/100));
-const fname = ext => (tool === 'up' ? 'upscaled-' + outCanvas.width + 'x' + outCanvas.height : 'tanpa-latar') + '.' + ext;
+const fname = ext => (tool === 'up' ? 'upscaled-' + outCanvas.width + 'x' + outCanvas.height : tool === 'sz' ? 'ukuran-' + fmtSize(szBlob.size).replace(',', '.').replace(' ', '') : 'tanpa-latar') + '.' + ext;
 $('fmt').onchange = () => $('qL').classList.toggle('hide', $('fmt').value === 'png');
 async function makeFile(){
+  if(tool === 'sz'){ if(!szBlob) throw new Error('Belum ada hasil.'); return [szBlob, szExt]; }
   const [type, ext] = FMT[$('fmt').value], blob = await getBlob(type, ext === 'jpg');
   if(!blob) throw new Error('Gagal membuat file. Coba JPG, atau kecilkan target ke 2K.');
   if(blob.type !== type){   // contoh: Safari belum bisa menyimpan WebP
@@ -1301,7 +1522,7 @@ async function download(){
     const [blob, ext] = await makeFile(), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = fname(ext);
     document.body.appendChild(a); a.click(); a.remove();
-    if(blob.type === FMT[$('fmt').value][0]) setStatus('Mengunduh ' + fname(ext) + ' (' + (blob.size/1048576).toFixed(1) + ' MB). Jika tidak muncul, pakai tombol bagikan.', 'ok');
+    if(tool === 'sz' || blob.type === FMT[$('fmt').value][0]) setStatus('Mengunduh ' + fname(ext) + ' (' + fmtSize(blob.size) + '). Jika tidak muncul, pakai tombol bagikan.', 'ok');
   } catch(e){ setStatus(e.message, 'err'); }
 }
 async function share(){
@@ -1323,17 +1544,113 @@ if(!(navigator.share && navigator.canShare)) $('dlshare').classList.add('hide');
 fetch('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/package.json').then(r => { if(!r.ok) throw 0; }).catch(() => $('net').classList.remove('hide'));
 $('mode').onchange();
 refresh();
-// ---------- Tautan ke dasbor (hanya akun admin, hanya kalau file dasbor ada di folder yang sama) ----------
+// ---------- Sidebar dan menu Pemilik ----------
 const DASBOR_URL = 'dasbor.html';   // ganti kalau nama file dasbor Anda berbeda
-(async () => {
+const sideEl = $('side'), sbOv = $('sbov');
+const sbSet = o => { sideEl.classList.toggle('open', o); sbOv.classList.toggle('open', o); $('sbTog').setAttribute('aria-expanded', String(o)); };
+$('sbTog').onclick = () => sbSet(!sideEl.classList.contains('open'));
+sbOv.onclick = () => sbSet(false);
+sideEl.addEventListener('click', e => { if(e.target.closest('button')) sbSet(false); });
+addEventListener('keydown', e => { if(e.key === 'Escape') sbSet(false); });
+
+const owEsc = x => String(x == null ? '' : x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const owRead = () => { try { const a = JSON.parse(localStorage.getItem('adm_users') || '[]'); return Array.isArray(a) ? a : []; } catch(e){ return []; } };
+const owSave = a => { try { localStorage.setItem('adm_users', JSON.stringify(a)); return true; } catch(e){ return false; } };
+const owMe = () => { try { const id = sessionStorage.getItem('stu_s') || localStorage.getItem('stu_s'); return owRead().find(u => u.id === id) || null; } catch(e){ return null; } };
+const owId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+async function owHash(p, salt){
+  if(typeof crypto === 'undefined' || !crypto.subtle) throw new Error('nocrypto');
+  const te = new TextEncoder(), k = await crypto.subtle.importKey('raw', te.encode(p), 'PBKDF2', false, ['deriveBits']);
+  return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: te.encode(salt), iterations: 150000 }, k, 256))].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const owDate = ms => ms ? new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-';
+
+function renderOwner(msg, bad){
+  const el = $('ownerView'), me = owMe();
+  if(!me || me.peran !== 'Pemilik'){ el.innerHTML = '<div class="card"><p class="note">Menu ini hanya untuk akun Pemilik.</p></div>'; return; }
+  const us = owRead(), cnt = r => us.filter(u => u.peran === r).length, wk = us.filter(u => u.dibuat && Date.now() - u.dibuat < 7 * 864e5).length;
+  const opts = u => (u.peran === 'Pengguna' ? ['Pengguna', 'Staf', 'Pemilik'] : ['Pemilik', 'Staf']).map(r => '<option' + (r === u.peran ? ' selected' : '') + '>' + r + '</option>').join('');
+  const rows = us.map(u => '<tr data-s="' + owEsc((u.nama + ' ' + u.email).toLowerCase()) + '"><td><b>' + owEsc(u.nama) + '</b><br><span class="note">' + owEsc(u.email) + '</span></td>'
+    + '<td><select data-pr="' + owEsc(u.id) + '" aria-label="Peran ' + owEsc(u.nama) + '">' + opts(u) + '</select></td>'
+    + '<td>' + owDate(u.dibuat) + '</td><td>' + owDate(u.terakhir) + '</td>'
+    + '<td>' + (u.id === me.id ? '<span class="note">Anda</span>' : '<button type="button" class="alt" data-ru="' + owEsc(u.id) + '">Reset sandi</button> <button type="button" class="alt dng" data-du="' + owEsc(u.id) + '">Hapus</button>') + '</td></tr>').join('');
+  el.innerHTML =
+    '<div class="card"><h2>Ringkasan</h2><div class="stats">'
+    + '<div class="stat"><b>' + us.length + '</b><span>Total akun</span></div><div class="stat"><b>' + cnt('Pemilik') + '</b><span>Pemilik</span></div>'
+    + '<div class="stat"><b>' + cnt('Staf') + '</b><span>Staf</span></div><div class="stat"><b>' + cnt('Pengguna') + '</b><span>Pengguna</span></div>'
+    + '<div class="stat"><b>' + wk + '</b><span>Baru 7 hari terakhir</span></div></div>'
+    + '<p class="note" style="margin-top:10px">Data akun tersimpan di browser ini saja, tidak tersinkron ke perangkat lain.</p></div>'
+    + '<div class="card"><h2>Tambah akun</h2><form id="owAdd" class="owf" novalidate>'
+    + '<label>Nama<input type="text" name="nama" required maxlength="60"></label><label>Email<input type="email" name="email" required autocomplete="off"></label>'
+    + '<label>Kata sandi<input type="password" name="sandi" required minlength="6" autocomplete="new-password"></label>'
+    + '<label>Peran<select name="peran"><option>Pengguna</option><option>Staf</option><option>Pemilik</option></select></label>'
+    + '<button type="submit">Tambah akun</button></form></div>'
+    + '<div class="card"><h2>Daftar akun</h2><input type="search" id="owq" placeholder="Cari nama atau email" aria-label="Cari akun">'
+    + '<div class="tw"><table><thead><tr><th>Akun</th><th>Peran</th><th>Terdaftar</th><th>Terakhir masuk</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+    + '<p class="note" style="margin-top:10px">Pengguna biasa hanya bisa memakai studio. Staf dan Pemilik juga bisa masuk dasbor. Minimal harus ada satu Pemilik.</p></div>'
+    + '<p class="note" id="owm" role="status"></p>';
+  if(msg){ const m = $('owm'); m.textContent = msg; m.style.color = bad ? 'var(--err)' : 'var(--ok)'; }
+}
+const ownerEl = $('ownerView');
+ownerEl.addEventListener('input', e => { if(e.target.id !== 'owq') return; const q = e.target.value.toLowerCase(); ownerEl.querySelectorAll('tr[data-s]').forEach(r => { r.hidden = !!q && !r.dataset.s.includes(q); }); });
+ownerEl.addEventListener('change', e => {
+  const t = e.target; if(!t.dataset.pr) return;
+  const us = owRead(), u = us.find(x => x.id === t.dataset.pr); if(!u) return;
+  if(u.peran === 'Pemilik' && t.value !== 'Pemilik' && us.filter(x => x.peran === 'Pemilik').length < 2) return renderOwner('Harus ada minimal satu Pemilik.', true);
+  u.peran = t.value;
+  if(!owSave(us)) return renderOwner('Gagal menyimpan, penyimpanan browser penuh atau diblokir.', true);
+  renderOwner('Peran ' + u.nama + ' diubah menjadi ' + u.peran + '.'); initOwner();
+});
+ownerEl.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const me = owMe(); if(!me || me.peran !== 'Pemilik') return;
+  const us = owRead();
+  if(b.dataset.du){
+    const u = us.find(x => x.id === b.dataset.du); if(!u || u.id === me.id) return;
+    if(u.peran === 'Pemilik' && us.filter(x => x.peran === 'Pemilik').length < 2) return renderOwner('Harus ada minimal satu Pemilik.', true);
+    if(!confirm('Hapus akun ' + u.nama + ' (' + u.email + ')? Ini tidak bisa dibatalkan.')) return;
+    owSave(us.filter(x => x.id !== u.id)); renderOwner('Akun ' + u.nama + ' dihapus.');
+  } else if(b.dataset.ru){
+    const u = us.find(x => x.id === b.dataset.ru); if(!u) return;
+    const p = prompt('Kata sandi baru untuk ' + u.nama + ' (minimal 6 karakter):'); if(p === null) return;
+    if(p.length < 6) return renderOwner('Kata sandi minimal 6 karakter.', true);
+    try {
+      u.salt = owId(); u.hash = await owHash(p, u.salt); u.it = 150000;
+      owSave(us);
+      try { const L = JSON.parse(localStorage.getItem('adm_lock') || '{}'); delete L[u.email]; localStorage.setItem('adm_lock', JSON.stringify(L)); } catch(x){}
+      renderOwner('Kata sandi ' + u.nama + ' diubah.');
+    } catch(er){ renderOwner(er && er.message === 'nocrypto' ? 'Browser ini tidak mendukung enkripsi sandi. Buka lewat HTTPS.' : 'Terjadi galat, coba lagi.', true); }
+  }
+});
+ownerEl.addEventListener('submit', async e => {
+  e.preventDefault(); if(e.target.id !== 'owAdd') return;
+  const me = owMe(); if(!me || me.peran !== 'Pemilik') return;
+  const f = Object.fromEntries(new FormData(e.target)), nama = f.nama.trim(), em = f.email.trim().toLowerCase();
+  if(!nama || !/^\S+@\S+\.\S+$/.test(em)) return renderOwner('Isi nama dan email yang valid.', true);
+  if(f.sandi.length < 6) return renderOwner('Kata sandi minimal 6 karakter.', true);
+  const us = owRead(); if(us.some(u => u.email === em)) return renderOwner('Email itu sudah dipakai.', true);
   try {
-    if(window.frameElement) return;   // di dalam dasbor tidak perlu
-    const us = JSON.parse(localStorage.getItem('adm_users') || '[]'), sid = sessionStorage.getItem('stu_s') || localStorage.getItem('stu_s');
-    const u = us.find(x => x.id === sid); if(!u || u.peran === 'Pengguna') return;
-    const r = await fetch(DASBOR_URL, { method: 'HEAD' }); if(!r.ok) return;
-    $('mDash').classList.remove('hide'); $('mDash').onclick = () => { location.href = DASBOR_URL; };
-  } catch(e){}
-})();
+    const salt = owId(); us.push({ id: owId(), nama, email: em, salt, it: 150000, hash: await owHash(f.sandi, salt), peran: f.peran, dibuat: Date.now() });
+    if(!owSave(us)) return renderOwner('Gagal menyimpan, penyimpanan browser penuh atau diblokir.', true);
+    renderOwner('Akun ' + nama + ' ditambahkan sebagai ' + f.peran + '.');
+  } catch(er){ renderOwner(er && er.message === 'nocrypto' ? 'Browser ini tidak mendukung enkripsi sandi. Buka lewat HTTPS.' : 'Terjadi galat, coba lagi.', true); }
+});
+
+// Menu Pemilik/Pengelola muncul sesuai peran akun yang sedang masuk (juga tepat setelah login, tanpa muat ulang).
+let dasOk = null;
+async function initOwner(){
+  if(wrapEl.hidden || window.frameElement) return;
+  const u = owMe(), adm = !!u && u.peran !== 'Pengguna', own = !!u && u.peran === 'Pemilik';
+  $('ownM').classList.toggle('hide', !adm); $('ownL').textContent = own ? 'Pemilik' : 'Pengelola'; $('tOw').classList.toggle('hide', !own);
+  if(!own && tool === 'ow') setTool('up');
+  if(adm && dasOk === null){ try { dasOk = (await fetch(DASBOR_URL, { method: 'HEAD' })).ok; } catch(e){ dasOk = false; } }
+  $('mDash').classList.toggle('hide', !(adm && dasOk));
+}
+$('tOw').onclick = () => { const u = owMe(); if(u && u.peran === 'Pemilik') setTool('ow'); };
+$('mDash').onclick = () => { location.href = DASBOR_URL; };
+new MutationObserver(initOwner).observe(wrapEl, { attributes: true, attributeFilter: ['hidden'] });
+addEventListener('storage', e => { if(e.key === 'adm_users'){ initOwner(); if(tool === 'ow') renderOwner(); } });
+initOwner();
 </script>
 </body>
 </html>
