@@ -200,6 +200,53 @@ details summary{color:var(--mute)}
 .ov td button{padding:6px 12px;font-size:.85rem}
 .ov .dng{border-color:rgba(255,122,138,.7)!important;color:#ffb3bd!important}
 .ov tr[hidden]{display:none}
+
+/* ---------- Desain ulang panel ---------- */
+.layout{grid-template-columns:minmax(0,1fr) 380px}
+.layout>.panel{position:sticky;top:16px;padding:0;gap:0;max-height:max(440px,calc(100vh - 190px));overflow:hidden;display:flex;flex-direction:column}
+.pscroll{overflow:auto;padding:18px 18px 10px;display:flex;flex-direction:column;gap:16px;min-height:0}
+.dock{padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.18);display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,rgba(8,11,32,.05),rgba(8,11,32,.4));flex:none}
+.dock .row{display:flex;gap:8px}.dock .row #go{flex:1}.dock .row #dl{flex:none}
+.dock #go{padding:13px 18px;font-size:1.05rem}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr}
+  .layout>.panel{position:static;max-height:none;overflow:visible}
+  .pscroll{overflow:visible}
+  .dock{position:sticky;bottom:0;z-index:5;border-radius:0 0 28px 28px;background:rgba(14,16,46,.94);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+}
+.fcard{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07)}
+.fcard img{width:54px;height:54px;object-fit:cover;border-radius:12px;flex:none;border:1px solid rgba(255,255,255,.25)}
+.fcard .fi{min-width:0;display:flex;flex-direction:column;gap:1px}
+.fcard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld>b{display:block;color:var(--ink);font-size:.9rem;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 14px;font-size:.88rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:var(--ink);box-shadow:none;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;font-weight:600}
+.chips button:hover:not(:disabled){background:rgba(255,255,255,.16);filter:none;transform:none}
+.chips button.on{background:linear-gradient(180deg,rgba(176,198,255,.5),rgba(120,150,255,.28));border-color:rgba(214,226,255,.85);color:#fff;box-shadow:0 0 0 1px rgba(200,216,255,.35),0 0 18px rgba(120,150,255,.35)}
+.fld>.chips+select{display:none}
+.est{margin:8px 0 0;font-size:.86rem;color:var(--ink);padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px dashed rgba(255,255,255,.24)}
+.est.warn{border-color:rgba(255,190,110,.7)}
+details{border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:2px 14px;background:rgba(255,255,255,.04)}
+details>summary{cursor:pointer;padding:11px 0;font-weight:700;color:var(--ink)}
+details[open]>summary{margin-bottom:4px}
+details details{background:transparent}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}.btnrow button{flex:1}
+.stats2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.stats2 span{padding:6px 12px;border-radius:999px;font-size:.85rem;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--ink)}
+.stats2 span.g{border-color:rgba(79,224,192,.65);color:#a6f7e1}
+.stats2 span.w{border-color:rgba(255,190,110,.7);color:#ffd9a6}
+#drop{min-height:300px}
+#drop svg{opacity:.8;margin-bottom:6px}
+#drop .fmts{display:flex;gap:6px;margin-top:8px}
+#drop .fmts i{font-style:normal;font-size:.74rem;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.25);color:var(--mute)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tiles button{text-align:left;padding:14px;border-radius:18px;display:flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);box-shadow:none;text-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ink)}
+.tiles button:hover{background:rgba(255,255,255,.14);filter:none}
+.tiles button.on{border-color:rgba(214,226,255,.85);box-shadow:0 0 0 1px rgba(200,216,255,.35)}
+.tiles small{font-weight:500;color:var(--mute);font-size:.82rem}
+#net.gone{display:none!important}
+#net{font-size:.85rem;position:relative;padding-right:44px}
+#netx{position:absolute;right:10px;top:10px;padding:2px 10px;font-size:1.1rem;line-height:1.2}
 </style>
 </head>
 <body>
@@ -284,8 +331,15 @@ details summary{color:var(--mute)}
 <div class="layout" id="layoutMain">
   <section class="card">
     <div id="drop" tabindex="0" role="button" aria-label="Pilih gambar">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 4 4 3-3 4 4"/></svg>
       <strong>Taruh gambar di sini</strong>
-      <span>atau ketuk untuk memilih dari galeri. Format apa pun yang bisa dibuka browser boleh dipakai.</span>
+      <span>atau ketuk untuk memilih dari galeri. Bisa juga tempel dengan Ctrl+V.</span>
+      <span class="fmts"><i>JPG</i><i>PNG</i><i>WebP</i><i>GIF</i><i>BMP</i></span>
+    </div>
+    <div class="tiles" id="tiles">
+      <button type="button" data-t="up"><b>Perbesar</b><small>Sampai 8K, tetap jernih</small></button>
+      <button type="button" data-t="bg"><b>Hapus latar</b><small>Potong objek jadi PNG transparan</small></button>
+      <button type="button" data-t="sz"><b>Ukuran file</b><small>Kecilkan atau besarkan ke angka target</small></button>
     </div>
     <input id="file" type="file" accept="image/*" class="hide">
 
@@ -296,6 +350,7 @@ details summary{color:var(--mute)}
       <input id="slider" type="range" min="0" max="100" value="50" aria-label="Geser untuk membandingkan">
     </div>
     <div id="bgw" class="hide ck"><canvas id="cv"></canvas></div>
+    <div id="stats" class="stats2 hide"></div>
 
     <div id="views" class="hide">
       <button id="vcmp" class="alt on">Bandingkan</button>
@@ -306,42 +361,52 @@ details summary{color:var(--mute)}
     <p class="note" id="dim" style="margin-top:10px"></p>
   </section>
 
-  <aside class="card panel">
-    <p class="note" id="info">Belum ada gambar.</p>
+  <aside class="card panel" id="panel">
+    <div class="pscroll">
+    <div class="fcard" id="fcard"><img id="fthumb" alt="" class="hide"><div class="fi"><b id="fname">Belum ada gambar</b><span class="note" id="info">Pilih gambar untuk memulai.</span></div></div>
 
     <div id="pUp" class="grp">
-      <label><b>Jenis gambar</b>
+      <div class="fld"><b>Ukuran target</b>
+        <select id="target"><option value="x1">Ukuran asli (hanya dijernihkan)</option><option value="x2" selected>2× lebih besar</option><option value="x4">4× lebih besar</option><option value="2048">2K (2048 px)</option><option value="3840">4K (3840 px)</option><option value="7680">8K (7680 px, berat)</option></select>
+        <p class="est" id="est">Pilih gambar untuk melihat ukuran hasil.</p>
+      </div>
+      <div class="fld"><b>Jenis gambar</b>
         <select id="kind">
           <option value="">Pilih agar pengaturan otomatis</option>
           <option value="foto">Foto (orang, produk, pemandangan)</option>
           <option value="grafis">Grafis, teks, slide, screenshot</option>
         </select>
-      </label>
-      <label><b>Mode</b>
+      </div>
+      <div class="fld"><b>Mode</b>
         <select id="mode">
           <option value="pro" selected>Mesin Jernih (buatan sendiri, tanpa unduhan)</option>
           <option value="ai">AI Real-ESRGAN (butuh unduh model, hanya untuk gambar kecil)</option>
           <option value="fast">Cepat (Lanczos + penajaman)</option>
         </select>
-      </label>
-      <label><b>Ukuran target</b>
-        <select id="target"><option value="x1">Ukuran asli (hanya dijernihkan)</option><option value="x2" selected>2× lebih besar</option><option value="x4">4× lebih besar</option><option value="2048">2K (2048 px)</option><option value="3840">4K (3840 px)</option><option value="7680">8K (7680 px, berat)</option></select>
-      </label>
-      <label><b>Ketajaman <span id="sv">40</span></b>
-        <input id="sharp" type="range" min="0" max="100" value="40" oninput="document.getElementById('sv').textContent=this.value">
-      </label>
-      <label><b>Kejernihan <span id="cl">15</span></b>
-        <input id="clar" type="range" min="0" max="100" value="15" oninput="document.getElementById('cl').textContent=this.value">
-      </label>
-      <label id="denL"><b>Bersihkan noise dan artefak <span id="dv">35</span></b>
-        <input id="den" type="range" min="0" max="100" value="35" oninput="document.getElementById('dv').textContent=this.value">
-      </label>
-      <label id="ttaL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="tta"><span><b style="display:inline">Kualitas maksimal</b> (AI dijalankan 2 arah lalu dirata-rata, 2× lebih lambat)</span></label>
-      <label id="faceL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="face"><span><b style="display:inline">Pulihkan wajah</b> (eksperimen: YuNet + GFPGAN, unduh sekitar 170 MB, berat di HP)</span></label>
-      <label><b>Kekuatan pemulihan wajah <span id="fkv">80</span></b>
-        <input id="fk" type="range" min="10" max="100" value="80" oninput="document.getElementById('fkv').textContent=this.value">
-      </label>
-      <details id="aiOpt">
+        <p class="note" id="modeNote"></p>
+      </div>
+      <details id="adj"><summary>Penyesuaian detail</summary>
+        <div class="grp">
+          <div class="chips" id="presets" role="group" aria-label="Preset penyesuaian"><button type="button" data-p="30,10,50">Lembut</button><button type="button" data-p="40,15,35">Seimbang</button><button type="button" data-p="60,25,25">Tajam</button></div>
+          <label><b>Ketajaman <span id="sv">40</span></b>
+            <input id="sharp" type="range" min="0" max="100" value="40" oninput="document.getElementById('sv').textContent=this.value">
+          </label>
+          <label><b>Kejernihan <span id="cl">15</span></b>
+            <input id="clar" type="range" min="0" max="100" value="15" oninput="document.getElementById('cl').textContent=this.value">
+          </label>
+          <label id="denL"><b>Bersihkan noise dan artefak <span id="dv">35</span></b>
+            <input id="den" type="range" min="0" max="100" value="35" oninput="document.getElementById('dv').textContent=this.value">
+          </label>
+        </div>
+      </details>
+      <details id="adv"><summary>Fitur lanjutan</summary>
+        <div class="grp">
+          <label id="ttaL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="tta"><span><b style="display:inline">Kualitas maksimal</b> (AI dijalankan 2 arah lalu dirata-rata, 2× lebih lambat)</span></label>
+          <label id="faceL" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="face"><span><b style="display:inline">Pulihkan wajah</b> (eksperimen: YuNet + GFPGAN, unduh sekitar 170 MB, berat di HP)</span></label>
+          <label id="fkL" class="hide"><b>Kekuatan pemulihan wajah <span id="fkv">80</span></b>
+            <input id="fk" type="range" min="10" max="100" value="80" oninput="document.getElementById('fkv').textContent=this.value">
+          </label>
+          <details id="aiOpt">
         <summary>Pengaturan model AI</summary>
         <div class="grp">
           <label><b>Model AI</b>
@@ -358,6 +423,8 @@ details summary{color:var(--mute)}
           <label><b>Atau pilih file model sendiri</b><input id="mfile" type="file" accept=".onnx"></label>
           <label><b>Ukuran tile</b><input id="tile" type="number" value="256" min="32" max="512" step="16"></label>
           <p class="note">Model diunduh otomatis dari Hugging Face (gratis, lisensi BSD-3) saat pertama dipakai, lalu disimpan di browser. Tile besar = lebih cepat tapi butuh memori lebih banyak; kecilkan jika browser macet.</p>
+        </div>
+      </details>
         </div>
       </details>
     </div>
@@ -377,23 +444,23 @@ details summary{color:var(--mute)}
       <label><b>Ukuran kuas <span id="cv4">40</span></b>
         <input id="bsz" type="range" min="6" max="160" value="40"></label>
       <button id="bReset" class="alt">Urungkan semua sentuhan kuas</button>
-      <label><b>Warna latar</b>
+      <div class="fld"><b>Warna latar</b>
         <select id="bgc"><option value="transparent">Transparan (PNG)</option><option value="#ffffff">Putih</option><option value="#000000">Hitam</option><option value="custom">Warna pilihan</option></select>
-      </label>
+      </div>
       <input id="bgcol" type="color" value="#3a3cf0" class="hide" aria-label="Warna latar pilihan">
-      <label><b>Metode pemisahan</b>
+      <div class="fld"><b>Metode pemisahan</b>
         <select id="bgm"><option value="auto">Otomatis (latar polos: presisi warna, selain itu: AI)</option><option value="ai">AI saja (foto, rambut, bulu)</option><option value="solid">Latar polos saja (logo, teks, ilustrasi)</option></select>
-      </label>
+      </div>
       <label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="bgin"><span><b style="display:inline">Hapus juga warna latar yang terkurung</b> (misalnya bagian dalam huruf; hanya untuk latar polos)</span></label>
-      <label><b>Kualitas pemotongan</b>
+      <div class="fld"><b>Kualitas pemotongan</b>
         <select id="bgq"><option value="hi">Akurat (model penuh ±176 MB, unduh sekali)</option><option value="lo">Cepat (model ringan ±44 MB)</option></select>
-      </label>
+      </div>
     </div>
 
     <div id="pSz" class="grp hide">
-      <label><b>Yang ingin dilakukan</b>
+      <div class="fld"><b>Yang ingin dilakukan</b>
         <select id="szm"><option value="down" selected>Turunkan ukuran file (kompres)</option><option value="up">Naikkan ukuran file</option></select>
-      </label>
+      </div>
       <label><b>Ukuran target</b>
         <div class="two"><input id="szv" type="number" min="0.1" step="any" value="200" inputmode="decimal" aria-label="Angka ukuran target">
         <select id="szu" aria-label="Satuan"><option value="kb" selected>KB</option><option value="mb">MB</option></select></div>
@@ -401,32 +468,35 @@ details summary{color:var(--mute)}
       <label><b>Contoh cepat</b>
         <select id="szq"><option value="">Pilih ukuran umum</option><option value="10|kb">10 KB</option><option value="50|kb">50 KB</option><option value="100|kb">100 KB</option><option value="200|kb">200 KB</option><option value="500|kb">500 KB</option><option value="1|mb">1 MB</option><option value="2|mb">2 MB</option><option value="5|mb">5 MB</option></select>
       </label>
-      <label><b>Format hasil</b>
+      <div class="fld"><b>Format hasil</b>
         <select id="szf"><option value="jpg" selected>JPG (paling cocok untuk foto)</option><option value="webp">WebP (biasanya lebih kecil dari JPG)</option><option value="png">PNG (tanpa pengaturan kualitas, hanya lewat dimensi)</option></select>
-      </label>
+      </div>
       <label style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="szd" checked><span><b style="display:inline">Boleh mengubah dimensi piksel jika perlu</b> (diperkecil saat menurunkan, diperbesar saat menaikkan)</span></label>
       <label id="szpL" class="hide" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="szp" checked><span><b style="display:inline">Isi data kosong sampai pas dengan target</b> (gambar tidak berubah, hanya file yang membesar; berguna untuk syarat unggah minimal sekian KB)</span></label>
       <p class="note" id="szn">Menurunkan: kualitas dicari otomatis agar file sedekat mungkin di bawah target. Latar transparan jadi putih di JPG.</p>
     </div>
 
-    <button id="go" disabled>Perbesar gambar</button>
-    <div id="bar"><i></i></div>
-    <p id="status" role="status"></p>
-
     <div id="dlbox" class="grp hide">
-      <label><b>Simpan sebagai</b>
+      <div class="fld"><b>Simpan sebagai</b>
         <select id="fmt">
           <option value="png">PNG (kualitas penuh, mendukung transparan)</option>
           <option value="jpg">JPG (ukuran file kecil)</option>
           <option value="webp">WebP (kecil, mendukung transparan)</option>
         </select>
-      </label>
+      </div>
       <label id="qL" class="hide"><b>Kualitas <span id="qv">92</span></b>
         <input id="qual" type="range" min="50" max="100" value="92" oninput="document.getElementById('qv').textContent=this.value">
       </label>
-      <button id="dl">Unduh gambar</button>
-      <button id="dlshare" class="alt">Simpan lewat menu bagikan</button>
+      <p class="note" id="fsz"></p>
+      <div class="btnrow"><button id="dlcopy" class="alt">Salin gambar</button><button id="dlshare" class="alt">Bagikan</button></div>
+      <button id="dlchain" class="alt" title="Jadikan hasil ini gambar sumber, lalu pilih alat lain di sidebar">Pakai hasil untuk alat lain</button>
       <button id="dlprod" class="alt hide">Jadikan foto produk</button>
+    </div>
+    </div>
+    <div class="dock">
+      <div class="row"><button id="go" disabled title="Ctrl+Enter">Perbesar gambar</button><button id="dl" class="hide">Unduh gambar</button></div>
+      <div id="bar"><i></i></div>
+      <p id="status" role="status"></p>
     </div>
   </aside>
 </div>
@@ -591,7 +661,8 @@ const setStatus = (t, c='') => { $('status').textContent = t; $('status').classN
 const setBar = p => { $('bar').firstElementChild.style.width = Math.round(p*100) + '%'; };
 const tick = () => new Promise(r => setTimeout(r));
 const fmtSize = b => b >= 1048576 ? (b/1048576).toFixed(2).replace('.', ',') + ' MB' : b >= 1024 ? (b/1024).toFixed(1).replace('.', ',') + ' KB' : b + ' B';
-let szBlob = null, szExt = 'jpg', st = {};
+var uiReady = false;
+let szBlob = null, szExt = 'jpg', st = {}, pendingMsg = '';
 
 // ---------- Tampilan ----------
 const TT = { up: 'Perbesar', bg: 'Hapus latar', sz: 'Ukuran file', ow: 'Pemilik' };
@@ -621,6 +692,7 @@ function refresh(){
     setView(comp ? curView : 'bef');
     document.querySelectorAll('.lb').forEach(l => { if(!comp) l.classList.add('hide'); });
   }
+  if(uiReady) uiExtras();
 }
 // Pindah menu: hasil tiap alat disimpan, jadi tidak hilang saat pindah tab.
 function setTool(t){
@@ -675,8 +747,10 @@ function loadFile(f){
     img.onload = () => {
       srcImg = img; srcFile = f; outCanvas = null; bg = null; st = {}; szBlob = null; $('after').removeAttribute('src');
       $('before').src = rd.result; $('dim').textContent = '';
-      $('info').textContent = f.name + ' · ' + img.naturalWidth + ' × ' + img.naturalHeight + ' px · ' + fmtSize(f.size);
+      $('fname').textContent = f.name; $('info').textContent = img.naturalWidth + ' × ' + img.naturalHeight + ' px · ' + fmtSize(f.size);
+      $('fthumb').src = rd.result; $('fthumb').classList.remove('hide');
       $('go').disabled = false; setStatus(''); setBar(0); if(tool === 'ow') tool = 'up'; refresh();
+      if(pendingMsg){ setStatus(pendingMsg, 'ok'); pendingMsg = ''; }
     };
     img.onerror = bad;
     img.src = rd.result;
@@ -694,7 +768,7 @@ function resetAll(){
   if(upURL){ try { URL.revokeObjectURL(upURL); } catch(e){} upURL = ''; }
   $('before').removeAttribute('src'); $('after').removeAttribute('src'); $('file').value = '';
   $('zv').classList.add('hide'); $('slider').value = 50; setSlider(50);
-  $('info').textContent = 'Belum ada gambar.'; $('dim').textContent = ''; $('go').disabled = true; setStatus(''); setBar(0);
+  $('fname').textContent = 'Belum ada gambar'; $('info').textContent = 'Pilih gambar untuk memulai.'; $('fthumb').classList.add('hide'); $('fthumb').removeAttribute('src'); $('dim').textContent = ''; $('go').disabled = true; setStatus(''); setBar(0);
   refresh(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 $('mNew').onclick = () => { if(!busy) $('file').click(); };
@@ -1544,6 +1618,117 @@ if(!(navigator.share && navigator.canShare)) $('dlshare').classList.add('hide');
 fetch('https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/package.json').then(r => { if(!r.ok) throw 0; }).catch(() => $('net').classList.remove('hide'));
 $('mode').onchange();
 refresh();
+
+// ---------- Desain ulang: chip pilihan, perkiraan, statistik, salin, lanjut ke alat lain ----------
+const CHIPS = {
+  target: [['x1', 'Asli'], ['x2', '2×'], ['x4', '4×'], ['2048', '2K'], ['3840', '4K'], ['7680', '8K']],
+  kind: [['', 'Otomatis'], ['foto', 'Foto'], ['grafis', 'Grafis']],
+  mode: [['pro', 'Mesin Jernih'], ['ai', 'AI'], ['fast', 'Cepat']],
+  bgc: [['transparent', 'Transparan'], ['#ffffff', 'Putih'], ['#000000', 'Hitam'], ['custom', 'Warna']],
+  bgm: [['auto', 'Otomatis'], ['ai', 'AI'], ['solid', 'Latar polos']],
+  bgq: [['hi', 'Akurat'], ['lo', 'Cepat']],
+  fmt: [['png', 'PNG'], ['jpg', 'JPG'], ['webp', 'WebP']],
+  szm: [['down', 'Turunkan'], ['up', 'Naikkan']],
+  szf: [['jpg', 'JPG'], ['webp', 'WebP'], ['png', 'PNG']]
+};
+const MODE_NOTE = { pro: 'Buatan sendiri, tanpa unduhan. Cocok untuk kebanyakan gambar.', ai: 'Real-ESRGAN, perlu unduh model sekali. Terbaik untuk gambar kecil.', fast: 'Lanczos + penajaman, paling cepat.' };
+function syncChips(){
+  document.querySelectorAll('.chips[data-for]').forEach(box => {
+    const v = $(box.dataset.for).value;
+    box.querySelectorAll('button').forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  });
+  $('modeNote').textContent = MODE_NOTE[$('mode').value] || '';
+}
+Object.keys(CHIPS).forEach(id => {
+  const sel = $(id), box = document.createElement('div'); box.className = 'chips'; box.dataset.for = id; box.setAttribute('role', 'group');
+  CHIPS[id].forEach(([v, t]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t; box.appendChild(b); });
+  box.addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return; sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); syncChips(); uiExtras(); });
+  sel.insertAdjacentElement('beforebegin', box);
+});
+$('presets').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return; const [a, c, d] = b.dataset.p.split(',');
+  $('sharp').value = a; $('clar').value = c; $('den').value = d; $('sv').textContent = a; $('cl').textContent = c; $('dv').textContent = d; uiExtras();
+});
+['sharp', 'clar', 'den'].forEach(i => $(i).addEventListener('input', () => uiExtras()));
+$('face').addEventListener('change', () => uiExtras());
+
+let estT = null, estTok = 0;
+function scheduleFileEst(){ clearTimeout(estT); estT = setTimeout(fileEst, 300); }
+async function fileEst(){
+  const el = $('fsz'), tok = ++estTok;
+  if(tool === 'ow') return;
+  if(tool === 'sz'){ el.textContent = szBlob ? 'Ukuran file: ' + fmtSize(szBlob.size) : ''; return; }
+  const has = tool === 'up' ? !!outCanvas : !!(bg && bg.ready);
+  if(!has){ el.textContent = ''; return; }
+  const px = tool === 'up' ? outCanvas.width * outCanvas.height : bg.w * bg.h;
+  if(px > 24e6){ el.textContent = 'Perkiraan ukuran file muncul setelah diunduh (gambar sangat besar).'; return; }
+  const [type, ext] = FMT[$('fmt').value]; el.textContent = 'Menghitung perkiraan ukuran…';
+  try { const blob = await getBlob(type, ext === 'jpg'); if(tok !== estTok) return; el.textContent = blob ? 'Perkiraan ukuran file: ' + fmtSize(blob.size) + ' (' + ext.toUpperCase() + ')' : ''; } catch(e){ el.textContent = ''; }
+}
+$('fmt').addEventListener('change', scheduleFileEst); $('qual').addEventListener('input', scheduleFileEst); $('bgc').addEventListener('change', scheduleFileEst);
+
+const dec = n => n.toFixed(1).replace('.', ',');
+function uiExtras(){
+  syncChips();
+  $('fkL').classList.toggle('hide', !$('face').checked);
+  const cur = [$('sharp').value, $('clar').value, $('den').value].join(',');
+  $('presets').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.p === cur));
+  $('tiles').classList.toggle('hide', !!srcImg);
+  $('tiles').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+  // perkiraan ukuran hasil sebelum dijalankan
+  const est = $('est');
+  if(!srcImg){ est.textContent = 'Pilih gambar untuk melihat ukuran hasil.'; est.classList.remove('warn'); }
+  else {
+    const w0 = srcImg.naturalWidth, h0 = srcImg.naturalHeight, t = tgt(), k = t / Math.max(w0, h0), w = Math.round(w0 * k), h = Math.round(h0 * k), mp = w * h / 1e6;
+    est.textContent = 'Hasil nanti: ' + w + ' × ' + h + ' px (' + dec(mp) + ' MP, ' + dec(k) + '×)' + (mp > 50 ? '. Sangat berat, bisa macet di HP.' : mp > 20 ? '. Cukup berat, butuh waktu lebih lama.' : '');
+    est.classList.toggle('warn', mp > 20);
+  }
+  // statistik hasil
+  const sx = $('stats'); let h = '';
+  if(srcImg && (tool === 'up' || tool === 'sz') && outCanvas){
+    const w0 = srcImg.naturalWidth, h0 = srcImg.naturalHeight, w = outCanvas.width, hh = outCanvas.height;
+    if(tool === 'up') h = '<span>' + w0 + ' × ' + h0 + ' → <b>' + w + ' × ' + hh + '</b> px</span><span class="g">' + dec(w / w0) + '× lebih besar</span><span>' + dec(w * hh / 1e6) + ' MP</span>';
+    else if(szBlob){
+      const o = srcFile ? srcFile.size : 0, pct = o ? Math.round((szBlob.size - o) / o * 100) : 0;
+      h = '<span>' + (o ? fmtSize(o) + ' → ' : '') + '<b>' + fmtSize(szBlob.size) + '</b></span>' + (o ? '<span class="' + (pct <= 0 ? 'g' : 'w') + '">' + (pct > 0 ? '+' : '') + pct + '%</span>' : '') + '<span>' + w + ' × ' + hh + ' px</span>';
+    }
+  } else if(srcImg && tool === 'bg' && bg && bg.ready) h = '<span><b>' + bg.w + ' × ' + bg.h + '</b> px</span><span class="g">' + (bg.solid ? 'Latar polos, presisi warna' : 'Dipisah dengan AI') + '</span>';
+  sx.innerHTML = h; sx.classList.toggle('hide', !h);
+  // tombol unduh cepat di dock
+  const has = tool === 'bg' ? !!(bg && bg.ready) : tool === 'sz' ? !!szBlob : !!outCanvas;
+  $('dl').classList.toggle('hide', !(srcImg && has && tool !== 'ow'));
+  scheduleFileEst();
+}
+$('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if(b) setTool(b.dataset.t); });
+
+async function copyImg(){
+  try {
+    if(!(navigator.clipboard && window.ClipboardItem)) throw new Error('Browser ini belum mendukung salin gambar. Pakai tombol Unduh.');
+    const c = tool === 'sz' ? outCanvas : finalCanvas(false), blob = await new Promise(r => c.toBlob(r, 'image/png'));
+    if(!blob) throw new Error('Gagal menyiapkan gambar.');
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    setStatus('Gambar disalin. Tempel di aplikasi lain dengan Ctrl+V.', 'ok');
+  } catch(e){ setStatus(e && e.name === 'NotAllowedError' ? 'Browser menolak akses clipboard.' : (e && e.message) || 'Gagal menyalin.', 'err'); }
+}
+async function chainTool(){
+  if(busy) return;
+  try {
+    setStatus('Menyiapkan…'); await tick();
+    const blob = tool === 'sz' ? szBlob : await new Promise(r => finalCanvas(false).toBlob(r, 'image/png'));
+    if(!blob) throw new Error('Gagal menyiapkan gambar.');
+    const base = (srcFile ? srcFile.name.replace(/\.[^.]+$/, '') : 'hasil') + '-' + (tool === 'up' ? 'diperbesar' : tool === 'bg' ? 'tanpa-latar' : 'ukuran');
+    const ext = blob.type === 'image/jpeg' ? 'jpg' : blob.type === 'image/webp' ? 'webp' : 'png';
+    pendingMsg = 'Hasil dijadikan gambar sumber. Pilih alat berikutnya di sidebar.';
+    loadFile(new File([blob], base + '.' + ext, { type: blob.type }));
+  } catch(e){ setStatus(e.message || 'Gagal menyiapkan gambar.', 'err'); }
+}
+$('dlcopy').onclick = copyImg; $('dlchain').onclick = chainTool;
+if(!(navigator.clipboard && window.ClipboardItem)) $('dlcopy').classList.add('hide');
+addEventListener('keydown', e => { if((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !busy && !wrapEl.hidden && tool !== 'ow' && !$('go').disabled){ e.preventDefault(); $('go').click(); } });
+(() => { const n = $('net'); if(!n) return; const x = document.createElement('button'); x.type = 'button'; x.id = 'netx'; x.className = 'alt'; x.textContent = '×'; x.setAttribute('aria-label', 'Tutup pemberitahuan'); x.onclick = () => n.classList.add('gone'); n.appendChild(x); })();
+$('mode').addEventListener('change', syncChips);
+uiReady = true; uiExtras();
+
 // ---------- Sidebar dan menu Pemilik ----------
 const DASBOR_URL = 'dasbor.html';   // ganti kalau nama file dasbor Anda berbeda
 const sideEl = $('side'), sbOv = $('sbov');
